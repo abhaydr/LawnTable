@@ -27,9 +27,14 @@ This fork regularly syncs with upstream `LawnchairLauncher/lawnchair`:
 - Keep custom launcher icons in `github/res/` (wired into the `github` sourceSet in `build.gradle`) instead of overwriting files in `res/`.
 - After every upstream merge/rebase, verify the `Verify strict offline permissions` step passes in GitHub Actions.
 
+## Scope
+
+LawnTable's hardening scope is **complete** at strict offline (no `INTERNET` / `FOREGROUND_SERVICE_DATA_SYNC` permissions, no Retrofit/OkHttp dependencies, network call sites stubbed). Do not remove additional permissions, components, or features unless explicitly requested.
+
 ## Build & CI
 
-- **CI workflow**: `.github/workflows/lawntable_build.yml` (runs on every `push` and `pull_request`).
+- **Debug CI workflow**: `.github/workflows/lawntable_build.yml` (runs on every `push` and `pull_request`, builds `assembleLawnWithQuickstepGithubDebug`, and enforces the `aapt2` offline permission gate).
+- **Release workflow**: `.github/workflows/lawntable_release.yml` (manual `workflow_dispatch` with `version` input, passes `LAWNTABLE_VERSION` to Gradle, requires signing secrets, enforces the `aapt2` gate, and publishes the signed APK with generated changelog).
 - **Build command**:
   ```bash
   git submodule update --init --recursive
