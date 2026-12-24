@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="large_folder_corner_radius">24dp</dimen>
+    <dimen name="large_folder_slot_corner_radius">16dp</dimen>
+    <dimen name="large_folder_padding">10dp</dimen>
+    <dimen name="large_folder_slot_margin">4dp</dimen>
+    <dimen name="large_folder_icon_size">48dp</dimen>
+    <dimen name="large_folder_add_icon_size">24dp</dimen>
+    <dimen name="large_folder_header_height">28dp</dimen>
+    <dimen name="large_folder_header_padding_horizontal">8dp</dimen>
+    <dimen name="large_folder_settings_icon_size">20dp</dimen>
+    <dimen name="large_folder_outline_width">1.5dp</dimen>
+    <dimen name="large_folder_slot_label_size">11sp</dimen>
+    <dimen name="large_folder_title_text_size">14sp</dimen>
+    <dimen name="large_folder_ui_spacing_medium">16dp</dimen>
+    <dimen name="large_folder_ui_spacing_small">8dp</dimen>
+    <dimen name="large_folder_picker_icon_size">40dp</dimen>
+</resources>

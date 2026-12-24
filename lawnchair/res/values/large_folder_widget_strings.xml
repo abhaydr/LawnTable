@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="large_folder_widget_label">Large Folder</string>
+    <string name="large_folder_widget_description">Resizable folder widget with direct app launch and + slots</string>
+    <string name="large_folder_pick_app_title">Add app to folder</string>
+    <string name="large_folder_settings_title">Large Folder settings</string>
+    <string name="large_folder_title_label">Folder name</string>
+    <string name="large_folder_background_style_label">Background style</string>
+    <string name="large_folder_style_dynamic">Dynamic</string>
+    <string name="large_folder_style_translucent">Translucent</string>
+    <string name="large_folder_style_amoled">AMOLED</string>
+    <string name="large_folder_style_outlined">Outlined</string>
+    <string name="large_folder_style_transparent">Transparent</string>
+    <string name="large_folder_show_title">Show folder title header</string>
+    <string name="large_folder_show_labels">Show app labels</string>
+    <string name="large_folder_show_empty_plus">Show empty + buttons</string>
+    <string name="large_folder_manage_slots_label">Assigned apps</string>
+    <string name="large_folder_clear_all">Clear all</string>
+    <string name="large_folder_no_slots_assigned">No apps assigned yet. Tap + on the widget or here to add one.</string>
+    <string name="large_folder_slot_number">Slot %1$d</string>
+    <string name="large_folder_search_apps_hint">Search apps</string>
+    <string name="large_folder_no_apps_found">No matching apps found</string>
+    <string name="large_folder_work_profile_label">Work / Secondary profile</string>
+    <string name="large_folder_add_app_cd">Add app</string>
+    <string name="large_folder_remove_app_cd">Remove app</string>
+    <string name="large_folder_clear_search_cd">Clear search</string>
+    <string name="large_folder_back_cd">Back</string>
+    <string name="large_folder_save_cd">Save</string>
+    <string name="large_folder_move_up_cd">Move slot earlier</string>
+    <string name="large_folder_move_down_cd">Move slot later</string>
+    <string name="large_folder_settings_cd">Folder settings</string>
+</resources>
