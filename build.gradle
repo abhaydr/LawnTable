@@ -141,7 +141,8 @@ final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildComm
 
 final def version = "16"
 final def releaseName = "Beta 1"
-final def versionDisplayName = "${version}.${isReleaseBuild ? releaseName : devReleaseName}"
+final def lawnTableVersion = System.getenv("LAWNTABLE_VERSION") ?: ""
+final def versionDisplayName = lawnTableVersion ? lawnTableVersion : "${version}.${isReleaseBuild ? releaseName : devReleaseName}"
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
 final def quickstepMinSdk = "35"

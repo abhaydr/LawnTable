@@ -52,6 +52,8 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "${{ github.workspace }}/key.jks"
 
       - name: Build LawnTable Signed Release APK
+        env:
+          LAWNTABLE_VERSION: ${{ inputs.version }}
         run: ./gradlew assembleLawnWithQuickstepGithubRelease
 
       - name: Verify strict offline permissions
