@@ -227,7 +227,7 @@ android {
 
         debug {
             applicationIdSuffix ".debug"
-            resValue("string", "derived_app_name", "Lawnchair (Debug)")
+            resValue("string", "derived_app_name", "LawnTable")
 
             manifestPlaceholders.quickstepMinSdk = "0"
             manifestPlaceholders.quickstepMaxSdk = "100000"
@@ -236,7 +236,7 @@ android {
         }
 
         release {
-            resValue("string", "derived_app_name", "Lawnchair")
+            resValue("string", "derived_app_name", "LawnTable")
             minifyEnabled true
             shrinkResources true
             pseudoLocalesEnabled false
@@ -267,7 +267,7 @@ android {
         }
 
         github {
-            applicationId 'app.lawnchair'
+            applicationId 'app.abhaydr.lawntable'
             dimension "channel"
         }
 
@@ -317,6 +317,7 @@ android {
 
         github {
             manifest.srcFile "github/AndroidManifest.xml"
+            res.srcDirs = ['github/res']
         }
 
         nightly {

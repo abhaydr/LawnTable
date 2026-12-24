@@ -22,7 +22,10 @@ private val retrofit = Retrofit.Builder()
 
 val liveInformationService: LiveInformationService = retrofit.create()
 
-suspend fun getLiveInformation(endpoint: String): LiveInformation? = withContext(Dispatchers.IO) {
+suspend fun getLiveInformation(endpoint: String): LiveInformation? = null
+
+/* Disabled in LawnTable (strict offline).
+suspend fun getLiveInformationImpl(endpoint: String): LiveInformation? = withContext(Dispatchers.IO) {
     try {
         val parsedEndpoint = endpoint.toHttpUrlOrNull()
         if (parsedEndpoint == null || parsedEndpoint.scheme !in setOf("http", "https")) {
@@ -48,3 +51,4 @@ suspend fun getLiveInformation(endpoint: String): LiveInformation? = withContext
         return@withContext null
     }
 }
+*/

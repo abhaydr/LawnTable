@@ -55,10 +55,8 @@ object CustomWebSearchProvider : WebSearchProvider {
     }
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
-        if (query.isBlank() || suggestionsUrlTemplate.isBlank()) {
-            emit(emptyList())
-            return@flow
-        }
+        emit(emptyList())
+        return@flow
 
         try {
             val encodedQuery = Uri.encode(query)

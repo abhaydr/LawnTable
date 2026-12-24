@@ -5,4 +5,17 @@
 
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
 
+    <!-- Strict offline: strip network & upload permissions/components without modifying upstream lawnchair/AndroidManifest.xml -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+
+    <application>
+        <service
+            android:name="app.lawnchair.bugreport.UploaderService"
+            tools:node="remove" />
+        <receiver
+            android:name="app.lawnchair.bugreport.BugReportReceiver"
+            tools:node="remove" />
+    </application>
+
 </manifest>

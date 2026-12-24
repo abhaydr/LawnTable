@@ -1,0 +1,85 @@
+name: LawnTable Build APK
+
+on:
+  push:
+    paths-ignore:
+      - '.idea/**'
+      - '.gitattributes'
+      - '.gitignore'
+      - '.gitmodules'
+      - '**.md'
+      - 'LICENSE*'
+      - 'NOTICE'
+  pull_request:
+    paths-ignore:
+      - '.idea/**'
+      - '.gitattributes'
+      - '.gitignore'
+      - '.gitmodules'
+      - '**.md'
+      - 'LICENSE*'
+      - 'NOTICE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Configure signing keystore (optional)
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            {
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "storeFile=${{ github.workspace }}/key.jks"
+            } > keystore.properties
+            printf '%s' "$KEYSTORE" | base64 --decode > "${{ github.workspace }}/key.jks"
+          fi
+
+      - name: Build LawnTable APK
+        run: ./gradlew assembleLawnWithQuickstepGithubDebug
+
+      - name: Verify strict offline permissions
+        run: |
+          AAPT2=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name aapt2 | sort -V | tail -n 1)
+          APK=$(find build/outputs/apk -name "*.apk" | head -n 1)
+          echo "Inspecting permissions in $APK using $AAPT2"
+          PERMS=$("$AAPT2" dump permissions "$APK")
+          echo "$PERMS"
+          if echo "$PERMS" | grep -qE "android\.permission\.(INTERNET|FOREGROUND_SERVICE_DATA_SYNC)"; then
+            echo "::error::Forbidden network permission detected in APK!"
+            exit 1
+          fi
+          echo "OK: No INTERNET or FOREGROUND_SERVICE_DATA_SYNC permission present."
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: LawnTable-${{ github.sha }}
+          path: build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14

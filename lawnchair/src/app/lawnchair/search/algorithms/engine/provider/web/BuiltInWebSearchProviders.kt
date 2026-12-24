@@ -58,6 +58,8 @@ object GoogleWebSearchProvider : WebSearchProvider {
     }
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
+        emit(emptyList())
+        return@flow
         if (query.isBlank()) {
             emit(emptyList())
             return@flow
@@ -142,6 +144,8 @@ object DuckDuckGoWebSearchProvider : WebSearchProvider {
     }
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
+        emit(emptyList())
+        return@flow
         if (query.isBlank()) {
             emit(emptyList())
             return@flow
@@ -224,6 +228,8 @@ object StartPageWebSearchProvider : WebSearchProvider {
     }
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
+        emit(emptyList())
+        return@flow
         if (query.isBlank()) {
             emit(emptyList())
             return@flow
@@ -303,6 +309,8 @@ object StartPageEUWebSearchProvider : WebSearchProvider {
     }
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
+        emit(emptyList())
+        return@flow
         if (query.isBlank()) {
             emit(emptyList())
             return@flow
@@ -369,6 +377,8 @@ object KagiWebSearchProvider : WebSearchProvider {
     }
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
+        emit(emptyList())
+        return@flow
         if (query.isBlank()) {
             emit(emptyList())
             return@flow

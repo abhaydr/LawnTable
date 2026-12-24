@@ -11,14 +11,6 @@ import kotlinx.coroutines.withContext
 fun SyncLiveInformation(
     liveInformationManager: LiveInformationManager = liveInformationManager(),
 ) {
-    val enabled by liveInformationManager.enabled.asState()
-    val endpoint by liveInformationManager.endpoint.asState()
-
-    LaunchedEffect(enabled, endpoint) {
-        if (enabled) {
-            getLiveInformation(endpoint)?.let { liveInformation ->
-                liveInformationManager.liveInformation.set(liveInformation)
-            }
-        }
-    }
+    // Disabled in LawnTable (strict offline).
+    return
 }

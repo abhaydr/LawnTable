@@ -36,6 +36,8 @@ class NightlyBuildsRepository(
     private var currentCommitHash: String = BuildConfig.COMMIT_HASH
 
     fun checkForUpdate() {
+        updateState.update { UpdateState.UpToDate }
+        return
         coroutineScope.launch(Dispatchers.Default) {
             updateState.update { UpdateState.Checking }
             try {
@@ -101,6 +103,7 @@ class NightlyBuildsRepository(
     }
 
     fun downloadUpdate() {
+        return
         val currentState = updateState.value
         if (currentState !is UpdateState.Available) return
 

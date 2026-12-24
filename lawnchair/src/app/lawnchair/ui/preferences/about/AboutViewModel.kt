@@ -84,13 +84,7 @@ class AboutViewModel(
         nightlyBuildsRepository.resetToDownloaded(file)
     }
 
-    private suspend fun fetchActiveContributors(): Set<String> {
-        return runCatching {
-            nightlyBuildsRepository.api.getRepositoryEvents("LawnchairLauncher", "lawnchair")
-                .map { it.actor.login.lowercase() }
-                .toSet()
-        }.getOrDefault(emptySet())
-    }
+    private suspend fun fetchActiveContributors(): Set<String> = emptySet()
 
     companion object {
         private val team = listOf(
