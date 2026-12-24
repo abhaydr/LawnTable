@@ -178,7 +178,10 @@ class NightlyBuildsRepository(
         }
     }
 
-    private suspend fun downloadApk(url: String, expectedSha256: String?, onProgress: (Float) -> Unit): File? {
+    private suspend fun downloadApk(url: String, expectedSha256: String?, onProgress: (Float) -> Unit): File? = null
+
+    /* Disabled in LawnTable (strict offline Phase 2: Retrofit/OkHttp removed).
+    private suspend fun downloadApkImpl(url: String, expectedSha256: String?, onProgress: (Float) -> Unit): File? {
         return try {
             val cacheDir = applicationContext.cacheDir
             val apkDirPath = cacheDir.toPath().resolve("updates").createDirectories()
@@ -222,6 +225,7 @@ class NightlyBuildsRepository(
             null
         }
     }
+    */
 
     companion object {
         private const val TAG = "NightlyBuildsRepository"

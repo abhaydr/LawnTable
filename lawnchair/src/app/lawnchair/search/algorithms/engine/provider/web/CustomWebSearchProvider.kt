@@ -51,7 +51,7 @@ object CustomWebSearchProvider : WebSearchProvider {
         return this
     }
 
-    override fun getSuggestions(query: String): Flow<List<String>> = flow {
+    override fun getSuggestions(query: String): Flow<List<String>> = flow<List<String>> {
         emit(emptyList())
     }.flowOn(Dispatchers.IO)
 
