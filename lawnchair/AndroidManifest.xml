@@ -184,6 +184,47 @@
                 android:resource="@xml/smartspace_appwidget_info" />
         </receiver>
 
+        <receiver
+            android:name="app.lawnchair.folder.widget.LargeFolderWidgetProvider"
+            android:exported="false"
+            android:label="@string/large_folder_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/large_folder_widget_info" />
+        </receiver>
+
+        <activity
+            android:name="app.lawnchair.folder.widget.LargeFolderAppPickerActivity"
+            android:autoRemoveFromRecents="true"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:label="@string/large_folder_pick_app_title"
+            android:theme="@style/Theme.Lawnchair"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="app.lawnchair.folder.widget.LargeFolderSettingsActivity"
+            android:autoRemoveFromRecents="true"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:label="@string/large_folder_settings_title"
+            android:theme="@style/Theme.Lawnchair"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="app.lawnchair.folder.widget.LargeFolderLaunchActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@style/Theme.Transparent" />
+
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"
             android:value="${quickstepMinSdk}" />

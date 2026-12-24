@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/large_folder_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_large_folder_dynamic"
+    android:orientation="vertical"
+    android:padding="@dimen/large_folder_padding">
+
+    <LinearLayout
+        android:id="@+id/large_folder_header"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/large_folder_header_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/large_folder_header_padding_horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/large_folder_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/large_folder_widget_label"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/large_folder_title_text_size"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/large_folder_settings_btn"
+            android:layout_width="@dimen/large_folder_settings_icon_size"
+            android:layout_height="@dimen/large_folder_settings_icon_size"
+            android:contentDescription="@string/large_folder_settings_cd"
+            android:src="@drawable/ic_large_folder_settings"
+            android:tint="@android:color/white" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/large_folder_grid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical" />
+
+</LinearLayout>
