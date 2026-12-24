@@ -14,13 +14,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import retrofit2.create
 
 class AboutViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
 
-    private val api: GitHubService = gitHubApiRetrofit.create()
+    private val api: GitHubService = gitHubApiService
     private val prefs: PreferenceManager = PreferenceManager.getInstance(application)
     private val prefs2: PreferenceManager2 = PreferenceManager2.getInstance(application)
 

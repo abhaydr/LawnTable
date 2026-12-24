@@ -15,7 +15,7 @@
 ## Hardening roadmap
 
 - [x] **Segment 1 (Phase 1)**: Strict offline — `INTERNET` removed, network call sites stubbed, CI `aapt2` gate active.
-- [ ] **Segment 1 (Phase 2)**: Remove Retrofit / OkHttp HTTP client dependencies from the build.
+- [x] **Segment 1 (Phase 2)**: Remove Retrofit / OkHttp HTTP client dependencies from the build.
 - [ ] **Segment 2**: Strip unnecessary sensitive and high-privilege permissions.
 - [ ] **Segment 3**: Reduce exported components and attack surface.
 - [ ] **Segment 4**: Disable cloud backup and local search history exposure.

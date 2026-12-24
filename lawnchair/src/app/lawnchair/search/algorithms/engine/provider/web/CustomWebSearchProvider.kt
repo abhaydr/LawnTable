@@ -10,8 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.json.JSONArray
 
 /**
@@ -42,7 +40,6 @@ object CustomWebSearchProvider : WebSearchProvider {
     private var searchUrlTemplate: String = ""
     private var suggestionsUrlTemplate: String = ""
     private var displayName: String = ""
-    private val okHttpClient = OkHttpClient()
 
     fun getDisplayName(): String = displayName
 
@@ -56,28 +53,6 @@ object CustomWebSearchProvider : WebSearchProvider {
 
     override fun getSuggestions(query: String): Flow<List<String>> = flow {
         emit(emptyList())
-        return@flow
-
-        try {
-            val encodedQuery = Uri.encode(query)
-            val url = suggestionsUrlTemplate.replace("%s", encodedQuery)
-
-            val request = Request.Builder().url(url).build()
-            okHttpClient.newCall(request).execute().use { response ->
-                if (response.isSuccessful) {
-                    val responseBody = response.body.string()
-                    // We assume a standard OpenSearch format, as it's the most common.
-                    val suggestions = parseOpenSearchResponse(responseBody)
-                    emit(suggestions)
-                } else {
-                    Log.w(TAG, "Failed to retrieve suggestions: ${response.code}")
-                    emit(emptyList())
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error during suggestion retrieval", e)
-            emit(emptyList())
-        }
     }.flowOn(Dispatchers.IO)
 
     override fun getSearchUrl(query: String): String {

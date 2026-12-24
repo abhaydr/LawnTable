@@ -1,52 +1,33 @@
 package app.lawnchair.ui.preferences.about
 
-import app.lawnchair.util.kotlinxJson
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.ResponseBody
-import retrofit2.Retrofit
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import retrofit2.http.GET
-import retrofit2.http.Path
-import retrofit2.http.Query
-import retrofit2.http.Streaming
-import retrofit2.http.Url
 
 /**
- * Interface for interacting with the GitHub API.
- *
- * This interface defines methods for fetching data from GitHub, such as releases and repository events.
- * It uses Retrofit for making HTTP requests and kotlinx.serialization for JSON parsing.
+ * Offline stub for GitHubService (Retrofit/OkHttp removed in LawnTable).
  */
 interface GitHubService {
-    @GET("repos/LawnchairLauncher/lawnchair/releases")
     suspend fun getReleases(): List<GitHubRelease>
 
-    @GET("repos/{owner}/{repo}/events")
     suspend fun getRepositoryEvents(
-        @Path("owner") owner: String,
-        @Path("repo") repo: String,
+        owner: String,
+        repo: String,
     ): List<GitHubEvent>
 
-    @GET("repos/{owner}/{repo}/commits")
     suspend fun getRepositoryCommits(
-        @Path("owner") owner: String,
-        @Path("repo") repo: String,
-        @Query("sha") sha: String? = null,
+        owner: String,
+        repo: String,
+        sha: String? = null,
     ): List<GitHubCommit>
 
-    @GET("repos/{owner}/{repo}/compare/{base}...{head}")
     suspend fun compareCommits(
-        @Path("owner") owner: String,
-        @Path("repo") repo: String,
-        @Path("base") base: String,
-        @Path("head") head: String,
+        owner: String,
+        repo: String,
+        base: String,
+        head: String,
     ): GitHubCompareResponse
 
-    @Streaming
-    @GET
-    suspend fun downloadFile(@Url fileUrl: String): ResponseBody
+    suspend fun downloadFile(fileUrl: String): Any?
 }
 
 /**
@@ -159,11 +140,11 @@ data class GitHubCompareResponse(
     val behindBy: Int,
 )
 
-internal val gitHubApiRetrofit: Retrofit by lazy {
-    Retrofit.Builder()
-        .baseUrl(BASE_URL)
-        .addConverterFactory(kotlinxJson.asConverterFactory("application/json".toMediaType()))
-        .build()
+internal val gitHubApiService: GitHubService = object : GitHubService {
+    override suspend fun getReleases(): List<GitHubRelease> = emptyList()
+    override suspend fun getRepositoryEvents(owner: String, repo: String): List<GitHubEvent> = emptyList()
+    override suspend fun getRepositoryCommits(owner: String, repo: String, sha: String?): List<GitHubCommit> = emptyList()
+    override suspend fun compareCommits(owner: String, repo: String, base: String, head: String): GitHubCompareResponse =
+        GitHubCompareResponse(commits = emptyList(), aheadBy = 0, behindBy = 0)
+    override suspend fun downloadFile(fileUrl: String): Any? = null
 }
-
-private const val BASE_URL = "https://api.github.com/"
