@@ -8,7 +8,8 @@ LawnTable is a private, security-hardened, **strictly offline** fork of `Lawncha
 
 - **App name**: `LawnTable`
 - **Package ID**: `app.abhaydr.lawntable` (`app.abhaydr.lawntable.debug` for debug builds)
-- **Primary branch**: `16-dev`
+- **Primary branch**: `main` (default LawnTable branch for features and releases)
+- **Upstream sync branch**: `16-dev` (tracks upstream `LawnchairLauncher/lawnchair` changes to merge via sync branches into `main`)
 
 ## Hard Invariants
 
