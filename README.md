@@ -12,6 +12,7 @@
 - **No HTTP client libraries**: Retrofit and OkHttp (`libs.bundles.retrofit`) are removed from the build, with all network call sites replaced by offline stubs.
 - **No background uploads or update checks**: Katbin bug report uploader (`UploaderService`, `BugReportReceiver`), Live Information/announcements, GitHub API contributor fetches, nightly auto-updater, and web search suggestion network calls are disabled.
 - **Monochrome icon**: Recolored black/charcoal/gray variant of the launcher icon provided via a `github/res/` overlay.
+- **Large Folder widget**: Standalone, resizable home screen widget (defaults to `3×3`, resizable to `2×2`, `2×3`, `4×4`, etc.) with interactive `+` slot buttons, a local searchable app picker, direct one-tap app launching, and Material You / AMOLED / translucent / outlined styling—built without modifying upstream folder code.
 
 ## Building & Releasing
 
