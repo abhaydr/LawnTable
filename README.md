@@ -13,10 +13,6 @@
 - **No background uploads or update checks**: Katbin bug report uploader (`UploaderService`, `BugReportReceiver`), Live Information/announcements, GitHub API contributor fetches, nightly auto-updater, and web search suggestion network calls are disabled.
 - **Monochrome icon**: Recolored black/charcoal/gray variant of the launcher icon provided via a `github/res/` overlay.
 
-## Status
-
-LawnTable is **feature-complete** as a strictly offline fork of Lawnchair 16. Further permission/component stripping segments are intentionally not planned so the launcher retains full upstream functionality while remaining provably offline.
-
 ## Building & Releasing
 
 - **Debug builds (automatic)**: Every push and pull request runs `.github/workflows/lawntable_build.yml`, builds `assembleLawnWithQuickstepGithubDebug`, and verifies that `INTERNET` and `FOREGROUND_SERVICE_DATA_SYNC` are absent from the APK.
@@ -26,9 +22,3 @@ LawnTable is **feature-complete** as a strictly offline fork of Lawnchair 16. Fu
 git submodule update --init --recursive
 ./gradlew assembleLawnWithQuickstepGithubDebug
 ```
-
----
-
-## Upstream
-
-Based on **Lawnchair 16** (Launcher3 from Android 16). See [AGENTS.md](AGENTS.md) for fork maintenance and low-conflict upstream sync guidelines.
