@@ -1,4 +1,4 @@
-name: LawnTable Build APK
+name: LawnTable Build Debug APK
 
 on:
   push:
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-apk:
+  build-debug-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -43,27 +43,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Configure signing keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Missing KEYSTORE_BASE64 secret; refusing to build unsigned/debug-signed release APK."
-            exit 1
-          fi
-          {
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-            echo "storeFile=${{ github.workspace }}/key.jks"
-          } > keystore.properties
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "${{ github.workspace }}/key.jks"
-
-      - name: Build LawnTable Release APK
-        run: ./gradlew assembleLawnWithQuickstepGithubRelease
+      - name: Build LawnTable Debug APK
+        run: ./gradlew assembleLawnWithQuickstepGithubDebug
 
       - name: Verify strict offline permissions
         run: |
@@ -78,10 +59,10 @@ jobs:
           fi
           echo "OK: No INTERNET or FOREGROUND_SERVICE_DATA_SYNC permission present."
 
-      - name: Upload APK artifact
+      - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: LawnTable-${{ github.sha }}
+          name: LawnTable-Debug-${{ github.sha }}
           path: build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
