@@ -104,6 +104,7 @@ class NightlyBuildsRepository(
 
     fun downloadUpdate() {
         return
+        /* Disabled in LawnTable (strict offline).
         val currentState = updateState.value
         if (currentState !is UpdateState.Available) return
 
@@ -124,6 +125,7 @@ class NightlyBuildsRepository(
                 updateState.update { UpdateState.Failed }
             }
         }
+        */
     }
 
     fun installUpdate(file: File, forceInstall: Boolean = false) {
