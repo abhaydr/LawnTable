@@ -9,10 +9,10 @@
 
 - **Independent identity**: Ships as `LawnTable` (`app.abhaydr.lawntable`) with a monochrome icon overlay, so it installs cleanly alongside Lawnchair.
 - **Strictly offline**: Removes `INTERNET` and `FOREGROUND_SERVICE_DATA_SYNC` permissions (enforced in CI with `aapt2`), strips Retrofit/OkHttp, and stubs out all network calls, uploads, and update checks.
-- **LawnTable Extras**: Dedicated settings screen at the top of Settings, keeping fork-specific features isolated for clean upstream syncs.
-- **Hide Private Space when locked**: Hides the locked Private Space entry point in the app drawer without requiring privileged system access.
-- **Clear clipboard**: Home screen gesture and opt-in Quick Settings tile (disabled by default in **LawnTable Extras**) for instant, no-UI clipboard clearing.
-- **Large Folder widget**: Resizable standalone folder widget with `+` slot buttons, searchable local app picker, direct app launching, and toggleable visibility in **LawnTable Extras**.
+- **LawnTable Extras**: Dedicated settings screen at the top of Settings, keeping fork-specific features isolated for clean upstream syncs:
+  - **Hide Private Space when locked**: Hides the locked Private Space entry point in the app drawer without requiring privileged system access.
+  - **Clear clipboard**: Home screen gesture and opt-in Quick Settings tile (disabled by default) for instant, no-UI clipboard clearing.
+  - **Large Folder widget**: Resizable standalone folder widget with `+` slot buttons, searchable local app picker, direct app launching, and a visibility toggle.
 
 ## Building & Releasing
 
