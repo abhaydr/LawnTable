@@ -117,4 +117,13 @@ private fun setClipboardTileEnabled(context: Context, enabled: Boolean) {
         newState,
         PackageManager.DONT_KILL_APP,
     )
+    if (enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        val statusBarManager = context.getSystemService(android.app.StatusBarManager::class.java)
+        statusBarManager?.requestAddTileService(
+            componentName,
+            context.getString(R.string.clear_clipboard_tile_label),
+            android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_clear_clipboard),
+            androidx.core.content.ContextCompat.getMainExecutor(context),
+        ) { }
+    }
 }

@@ -33,6 +33,9 @@ object ClipboardCleaner {
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 clipboardManager.clearPrimaryClip()
+                if (clipboardManager.hasPrimaryClip()) {
+                    clipboardManager.setPrimaryClip(ClipData.newPlainText("", ""))
+                }
             } else {
                 clipboardManager.setPrimaryClip(ClipData.newPlainText("", ""))
             }
