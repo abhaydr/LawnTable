@@ -52,6 +52,10 @@ class ClearClipboardTileService : TileService() {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)
         }
+        qsTile?.apply {
+            state = Tile.STATE_INACTIVE
+            updateTile()
+        }
     }
 
     private companion object {
