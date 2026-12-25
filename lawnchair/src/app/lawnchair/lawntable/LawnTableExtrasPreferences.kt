@@ -101,8 +101,7 @@ private fun LawnTableExtrasPreferencesContent(
 private fun isClipboardTileEnabled(context: Context): Boolean {
     val componentName = ComponentName(context, ClearClipboardTileService::class.java)
     val state = context.packageManager.getComponentEnabledSetting(componentName)
-    return state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ||
-        state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    return state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 }
 
 private fun setClipboardTileEnabled(context: Context, enabled: Boolean) {

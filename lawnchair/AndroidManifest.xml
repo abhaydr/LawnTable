@@ -235,6 +235,7 @@
 
         <service
             android:name="app.lawnchair.lawntable.clipboard.ClearClipboardTileService"
+            android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_clear_clipboard"
             android:label="@string/clear_clipboard_tile_label"
