@@ -133,6 +133,14 @@ fun PreferencesDashboard(
         val deckLayout = prefs2.deckLayout.getAdapter()
         PreferenceGroup {
             PreferenceCategory(
+                label = stringResource(R.string.lawntable_extras_label),
+                description = stringResource(R.string.lawntable_extras_description),
+                iconResource = R.drawable.ic_lawntable_extras,
+                onNavigate = { onNavigate(LawnTableExtras) },
+                isSelected = currentRoute is LawnTableExtras,
+            )
+
+            PreferenceCategory(
                 label = stringResource(R.string.general_label),
                 description = stringResource(R.string.general_description),
                 iconResource = R.drawable.ic_general,
@@ -219,14 +227,6 @@ fun PreferencesDashboard(
                 iconResource = R.drawable.backup_restore,
                 onNavigate = { onNavigate(BackupAndRestore) },
                 isSelected = currentRoute is BackupAndRestore,
-            )
-
-            PreferenceCategory(
-                label = stringResource(R.string.lawntable_extras_label),
-                description = stringResource(R.string.lawntable_extras_description),
-                iconResource = R.drawable.ic_lawntable_extras,
-                onNavigate = { onNavigate(LawnTableExtras) },
-                isSelected = currentRoute is LawnTableExtras,
             )
 
             PreferenceCategory(
