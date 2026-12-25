@@ -5,4 +5,10 @@
     <string name="lawntable_private_space_section_label">Private Space</string>
     <string name="lawntable_hide_private_space_when_locked_label">Hide private space when locked</string>
     <string name="lawntable_hide_private_space_when_locked_description">Hide the Private Space section at the bottom of the app drawer while locked. Android restricts third-party launchers from reading the system toggle.</string>
+    <string name="lawntable_clipboard_section_label">Clipboard</string>
+    <string name="lawntable_clipboard_tile_enabled_label">Quick Settings tile</string>
+    <string name="lawntable_clipboard_tile_enabled_description">Enable the Clear clipboard tile in Quick Settings</string>
+    <string name="gesture_handler_clear_clipboard">Clear clipboard</string>
+    <string name="clear_clipboard_tile_label">Clear clipboard</string>
+    <string name="clipboard_cleaned">Clipboard cleaned</string>
 </resources>

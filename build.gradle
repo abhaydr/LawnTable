@@ -321,6 +321,10 @@ android {
             res.srcDirs = ['github/res']
         }
 
+        debug {
+            res.srcDirs = ['github/debug/res']
+        }
+
         nightly {
             manifest.srcFile "nightly/AndroidManifest.xml"
             res.srcDirs = ["nightly/res"]

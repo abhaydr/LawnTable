@@ -14,6 +14,7 @@ val gestureHandlerOptions = listOf(
     GestureHandlerOption.OpenSearch,
     GestureHandlerOption.OpenApp,
     GestureHandlerOption.OpenAssistant,
+    GestureHandlerOption.ClearClipboard,
 )
 
 private val optionsDisabledInDeckLayout = setOf(

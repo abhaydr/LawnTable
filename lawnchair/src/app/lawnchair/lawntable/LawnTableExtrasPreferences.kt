@@ -16,6 +16,9 @@
 
 package app.lawnchair.lawntable
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import app.lawnchair.lawntable.clipboard.ClearClipboardTileService
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -38,12 +42,20 @@ fun LawnTableExtrasPreferences(
     var hidePrivateSpaceWhenLocked by remember(context) {
         mutableStateOf(LawnTablePreferences.isHidePrivateSpaceWhenLocked(context))
     }
+    var clipboardTileEnabled by remember(context) {
+        mutableStateOf(isClipboardTileEnabled(context))
+    }
 
     LawnTableExtrasPreferencesContent(
         hidePrivateSpaceWhenLocked = hidePrivateSpaceWhenLocked,
         onHidePrivateSpaceWhenLockedChange = { hidden ->
             hidePrivateSpaceWhenLocked = hidden
             LawnTablePreferences.setHidePrivateSpaceWhenLocked(context, hidden)
+        },
+        clipboardTileEnabled = clipboardTileEnabled,
+        onClipboardTileEnabledChange = { enabled ->
+            clipboardTileEnabled = enabled
+            setClipboardTileEnabled(context, enabled)
         },
         modifier = modifier,
     )
@@ -53,6 +65,8 @@ fun LawnTableExtrasPreferences(
 private fun LawnTableExtrasPreferencesContent(
     hidePrivateSpaceWhenLocked: Boolean,
     onHidePrivateSpaceWhenLockedChange: (Boolean) -> Unit,
+    clipboardTileEnabled: Boolean,
+    onClipboardTileEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PreferenceLayout(
@@ -70,5 +84,37 @@ private fun LawnTableExtrasPreferencesContent(
                 description = stringResource(id = R.string.lawntable_hide_private_space_when_locked_description),
             )
         }
+
+        PreferenceGroup(
+            heading = stringResource(id = R.string.lawntable_clipboard_section_label),
+        ) {
+            SwitchPreference(
+                checked = clipboardTileEnabled,
+                onCheckedChange = onClipboardTileEnabledChange,
+                label = stringResource(id = R.string.lawntable_clipboard_tile_enabled_label),
+                description = stringResource(id = R.string.lawntable_clipboard_tile_enabled_description),
+            )
+        }
     }
+}
+
+private fun isClipboardTileEnabled(context: Context): Boolean {
+    val componentName = ComponentName(context, ClearClipboardTileService::class.java)
+    val state = context.packageManager.getComponentEnabledSetting(componentName)
+    return state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ||
+        state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+}
+
+private fun setClipboardTileEnabled(context: Context, enabled: Boolean) {
+    val componentName = ComponentName(context, ClearClipboardTileService::class.java)
+    val newState = if (enabled) {
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    } else {
+        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+    }
+    context.packageManager.setComponentEnabledSetting(
+        componentName,
+        newState,
+        PackageManager.DONT_KILL_APP,
+    )
 }

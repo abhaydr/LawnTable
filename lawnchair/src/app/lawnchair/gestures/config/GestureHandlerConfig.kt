@@ -7,6 +7,7 @@ import android.graphics.drawable.Icon
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.createBitmap
+import app.lawnchair.gestures.handlers.ClearClipboardGestureHandler
 import app.lawnchair.gestures.handlers.GestureHandler
 import app.lawnchair.gestures.handlers.NoOpGestureHandler
 import app.lawnchair.gestures.handlers.OpenAppDrawerGestureHandler
@@ -127,6 +128,15 @@ sealed class GestureHandlerConfig {
     data object OpenAssistant :
         Simple(R.string.gesture_handler_open_assistant, ::OpenAssistantHandler) {
         override val iconRes = R.drawable.ic_mic_flat
+    }
+
+    @Serializable
+    @SerialName("clearClipboard")
+    data object ClearClipboard :
+        Simple(R.string.gesture_handler_clear_clipboard, ::ClearClipboardGestureHandler) {
+        override val iconRes = R.drawable.ic_clear_clipboard
+
+        override fun isExternallyInvokable() = true
     }
 
     @Serializable
