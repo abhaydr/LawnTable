@@ -11,4 +11,7 @@
     <string name="gesture_handler_clear_clipboard">Clear clipboard</string>
     <string name="clear_clipboard_tile_label">Clear clipboard</string>
     <string name="clipboard_cleaned">Clipboard cleaned</string>
+    <string name="lawntable_large_folder_section_label">Large Folder Widget</string>
+    <string name="lawntable_large_folder_widget_enabled_label">Enable widget</string>
+    <string name="lawntable_large_folder_widget_enabled_description">Show the Large Folder widget in the widget picker</string>
 </resources>

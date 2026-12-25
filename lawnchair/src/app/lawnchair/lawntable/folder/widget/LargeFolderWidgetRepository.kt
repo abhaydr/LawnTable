@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package app.lawnchair.folder.widget
+package app.lawnchair.lawntable.folder.widget
 
 import android.content.Context
 import android.content.SharedPreferences
