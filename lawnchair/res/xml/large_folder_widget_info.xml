@@ -8,7 +8,7 @@
     android:targetCellHeight="3"
     android:updatePeriodMillis="0"
     android:description="@string/large_folder_widget_description"
-    android:configure="app.lawnchair.folder.widget.LargeFolderSettingsActivity"
+    android:configure="app.lawnchair.lawntable.folder.widget.LargeFolderSettingsActivity"
     android:initialLayout="@layout/large_folder_widget"
     android:previewLayout="@layout/large_folder_widget"
     android:resizeMode="horizontal|vertical"

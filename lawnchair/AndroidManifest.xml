@@ -185,7 +185,7 @@
         </receiver>
 
         <receiver
-            android:name="app.lawnchair.folder.widget.LargeFolderWidgetProvider"
+            android:name="app.lawnchair.lawntable.folder.widget.LargeFolderWidgetProvider"
             android:exported="false"
             android:label="@string/large_folder_widget_label">
             <intent-filter>
@@ -197,7 +197,7 @@
         </receiver>
 
         <activity
-            android:name="app.lawnchair.folder.widget.LargeFolderAppPickerActivity"
+            android:name="app.lawnchair.lawntable.folder.widget.LargeFolderAppPickerActivity"
             android:autoRemoveFromRecents="true"
             android:enableOnBackInvokedCallback="true"
             android:exported="false"
@@ -206,7 +206,7 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name="app.lawnchair.folder.widget.LargeFolderSettingsActivity"
+            android:name="app.lawnchair.lawntable.folder.widget.LargeFolderSettingsActivity"
             android:autoRemoveFromRecents="true"
             android:enableOnBackInvokedCallback="true"
             android:exported="false"
@@ -219,7 +219,7 @@
         </activity>
 
         <activity
-            android:name="app.lawnchair.folder.widget.LargeFolderLaunchActivity"
+            android:name="app.lawnchair.lawntable.folder.widget.LargeFolderLaunchActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="true"

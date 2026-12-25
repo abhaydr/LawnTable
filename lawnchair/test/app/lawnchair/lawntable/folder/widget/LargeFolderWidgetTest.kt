@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package app.lawnchair.folder.widget
+package app.lawnchair.lawntable.folder.widget
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

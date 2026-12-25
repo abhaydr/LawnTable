@@ -16,9 +16,12 @@
 
 package app.lawnchair.lawntable
 
+import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import app.lawnchair.lawntable.clipboard.ClearClipboardTileService
+import app.lawnchair.lawntable.folder.widget.LargeFolderWidgetProvider
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -45,6 +50,9 @@ fun LawnTableExtrasPreferences(
     var clipboardTileEnabled by remember(context) {
         mutableStateOf(isClipboardTileEnabled(context))
     }
+    var largeFolderWidgetEnabled by remember(context) {
+        mutableStateOf(isLargeFolderWidgetEnabled(context))
+    }
 
     LawnTableExtrasPreferencesContent(
         hidePrivateSpaceWhenLocked = hidePrivateSpaceWhenLocked,
@@ -57,6 +65,11 @@ fun LawnTableExtrasPreferences(
             clipboardTileEnabled = enabled
             setClipboardTileEnabled(context, enabled)
         },
+        largeFolderWidgetEnabled = largeFolderWidgetEnabled,
+        onLargeFolderWidgetEnabledChange = { enabled ->
+            largeFolderWidgetEnabled = enabled
+            setLargeFolderWidgetEnabled(context, enabled)
+        },
         modifier = modifier,
     )
 }
@@ -67,6 +80,8 @@ private fun LawnTableExtrasPreferencesContent(
     onHidePrivateSpaceWhenLockedChange: (Boolean) -> Unit,
     clipboardTileEnabled: Boolean,
     onClipboardTileEnabledChange: (Boolean) -> Unit,
+    largeFolderWidgetEnabled: Boolean,
+    onLargeFolderWidgetEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PreferenceLayout(
@@ -95,17 +110,53 @@ private fun LawnTableExtrasPreferencesContent(
                 description = stringResource(id = R.string.lawntable_clipboard_tile_enabled_description),
             )
         }
+
+        PreferenceGroup(
+            heading = stringResource(id = R.string.lawntable_large_folder_section_label),
+        ) {
+            SwitchPreference(
+                checked = largeFolderWidgetEnabled,
+                onCheckedChange = onLargeFolderWidgetEnabledChange,
+                label = stringResource(id = R.string.lawntable_large_folder_widget_enabled_label),
+                description = stringResource(id = R.string.lawntable_large_folder_widget_enabled_description),
+            )
+        }
     }
 }
 
 private fun isClipboardTileEnabled(context: Context): Boolean {
     val componentName = ComponentName(context, ClearClipboardTileService::class.java)
-    val state = context.packageManager.getComponentEnabledSetting(componentName)
-    return state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    return context.packageManager.getComponentEnabledSetting(componentName) ==
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 }
 
 private fun setClipboardTileEnabled(context: Context, enabled: Boolean) {
     val componentName = ComponentName(context, ClearClipboardTileService::class.java)
+    setComponentEnabled(context, componentName, enabled)
+    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val statusBarManager = context.getSystemService(StatusBarManager::class.java)
+        statusBarManager?.requestAddTileService(
+            componentName,
+            context.getString(R.string.clear_clipboard_tile_label),
+            Icon.createWithResource(context, R.drawable.ic_clear_clipboard),
+            ContextCompat.getMainExecutor(context),
+        ) { }
+    }
+}
+
+private fun isLargeFolderWidgetEnabled(context: Context): Boolean {
+    val componentName = ComponentName(context, LargeFolderWidgetProvider::class.java)
+    val state = context.packageManager.getComponentEnabledSetting(componentName)
+    return state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT ||
+        state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+}
+
+private fun setLargeFolderWidgetEnabled(context: Context, enabled: Boolean) {
+    val componentName = ComponentName(context, LargeFolderWidgetProvider::class.java)
+    setComponentEnabled(context, componentName, enabled)
+}
+
+private fun setComponentEnabled(context: Context, componentName: ComponentName, enabled: Boolean) {
     val newState = if (enabled) {
         PackageManager.COMPONENT_ENABLED_STATE_ENABLED
     } else {
@@ -116,13 +167,4 @@ private fun setClipboardTileEnabled(context: Context, enabled: Boolean) {
         newState,
         PackageManager.DONT_KILL_APP,
     )
-    if (enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-        val statusBarManager = context.getSystemService(android.app.StatusBarManager::class.java)
-        statusBarManager?.requestAddTileService(
-            componentName,
-            context.getString(R.string.clear_clipboard_tile_label),
-            android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_clear_clipboard),
-            androidx.core.content.ContextCompat.getMainExecutor(context),
-        ) { }
-    }
 }
