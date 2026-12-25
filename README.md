@@ -13,6 +13,9 @@
 - **No background uploads or update checks**: Katbin bug report uploader (`UploaderService`, `BugReportReceiver`), Live Information/announcements, GitHub API contributor fetches, nightly auto-updater, and web search suggestion network calls are disabled.
 - **Monochrome icon**: Recolored black/charcoal/gray variant of the launcher icon provided via a `github/res/` overlay.
 - **Large Folder widget**: Standalone, resizable home screen widget (defaults to `3×3`, resizable to `2×2`, `2×3`, `4×4`, etc.) with interactive `+` slot buttons, a local searchable app picker, direct one-tap app launching, and Material You / AMOLED / translucent / outlined styling—built without modifying upstream folder code.
+- **LawnTable Extras**: Dedicated settings screen above **About** isolating fork-specific options for clean upstream syncs.
+- **Clear clipboard**: Home screen gesture and opt-in Quick Settings tile (disabled by default in **LawnTable Extras → Clipboard**; toggling ON prompts to add it via `StatusBarManager.requestAddTileService` on Android 13+). Uses a no-display activity (`Theme.NoDisplay`) and clears immediately in `onCreate()` with an OEM `hasPrimaryClip()` fallback.
+- **Hide Private Space when locked**: Toggle in **LawnTable Extras → Private Space** that hides the Private Space entry point at the bottom of the app drawer while locked, working around Android restricting third-party launchers from reading the system `hide_privatespace_entry_point` setting. Falls back to the system setting when readable.
 
 ## Building & Releasing
 
