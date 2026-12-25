@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lawntable_extras_label">LawnTable Extras</string>
+    <string name="lawntable_extras_description">Additional options specific to LawnTable</string>
+    <string name="lawntable_private_space_section_label">Private Space</string>
+    <string name="lawntable_hide_private_space_when_locked_label">Hide private space when locked</string>
+    <string name="lawntable_hide_private_space_when_locked_description">Hide the Private Space section at the bottom of the app drawer while locked. Android restricts third-party launchers from reading the system toggle.</string>
+</resources>

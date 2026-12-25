@@ -81,6 +81,7 @@ import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.General
 import app.lawnchair.ui.preferences.navigation.Gestures
 import app.lawnchair.ui.preferences.navigation.HomeScreen
+import app.lawnchair.ui.preferences.navigation.LawnTableExtras
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
@@ -218,6 +219,14 @@ fun PreferencesDashboard(
                 iconResource = R.drawable.backup_restore,
                 onNavigate = { onNavigate(BackupAndRestore) },
                 isSelected = currentRoute is BackupAndRestore,
+            )
+
+            PreferenceCategory(
+                label = stringResource(R.string.lawntable_extras_label),
+                description = stringResource(R.string.lawntable_extras_description),
+                iconResource = R.drawable.ic_lawntable_extras,
+                onNavigate = { onNavigate(LawnTableExtras) },
+                isSelected = currentRoute is LawnTableExtras,
             )
 
             PreferenceCategory(

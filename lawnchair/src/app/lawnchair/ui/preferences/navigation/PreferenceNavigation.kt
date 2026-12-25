@@ -16,6 +16,7 @@ import androidx.navigation.toRoute
 import app.lawnchair.backup.ui.CreateBackupScreen
 import app.lawnchair.backup.ui.restoreBackupGraph
 import app.lawnchair.backup.ui.restoreNovaBackupGraph
+import app.lawnchair.lawntable.LawnTableExtrasPreferences
 import app.lawnchair.preferences.BasePreferenceManager
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -205,6 +206,10 @@ fun PreferenceNavigation(
         composable<BackupAndRestore>(
             deepLinks = getDeepLink(BackupAndRestore),
         ) { BackupAndRestorePreference() }
+
+        composable<LawnTableExtras>(
+            deepLinks = getDeepLink(LawnTableExtras),
+        ) { LawnTableExtrasPreferences() }
 
         composable<About>(
             deepLinks = getDeepLink(About),
