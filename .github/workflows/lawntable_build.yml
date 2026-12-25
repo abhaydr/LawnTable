@@ -44,6 +44,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build LawnTable Debug APK
+        env:
+          LAWNTABLE_VERSION: debug-${{ github.run_number }}
         run: ./gradlew assembleLawnWithQuickstepGithubDebug
 
       - name: Verify strict offline permissions
