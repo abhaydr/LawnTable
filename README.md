@@ -1,4 +1,6 @@
-# <img src="github/res/drawable/ic_launcher_home_comp.png" width="36" height="36" alt="LawnTable icon" /> LawnTable
+<img src="docs/assets/lawntable_icon_squircle.png" width="96" height="96" alt="LawnTable icon" />
+
+# LawnTable
 
 [![LawnTable Build Debug APK](https://github.com/abhaydr/LawnTable/actions/workflows/lawntable_build.yml/badge.svg)](https://github.com/abhaydr/LawnTable/actions/workflows/lawntable_build.yml)
 
