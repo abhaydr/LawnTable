@@ -19,6 +19,7 @@ package app.lawnchair.lawntable
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import app.lawnchair.lawntable.accessibility.LawnTableAccessibilityDispatcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.util.SettingsCache
 import com.android.launcher3.util.SettingsCache.PRIVATE_SPACE_HIDE_WHEN_LOCKED_URI
@@ -30,6 +31,7 @@ import com.android.launcher3.util.SettingsCache.PRIVATE_SPACE_HIDE_WHEN_LOCKED_U
 object LawnTablePreferences {
     private const val PREFS_NAME = "lawntable_extras_prefs"
     private const val KEY_HIDE_PRIVATE_SPACE_WHEN_LOCKED = "hide_private_space_when_locked"
+    private const val KEY_CLEAR_CLIPBOARD_ON_LOCK = "clear_clipboard_on_lock"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -44,6 +46,18 @@ object LawnTablePreferences {
             putBoolean(KEY_HIDE_PRIVATE_SPACE_WHEN_LOCKED, hidden)
         }
         LauncherAppState.getInstance(context.applicationContext).model.forceReload()
+    }
+
+    @JvmStatic
+    fun isClearClipboardOnLock(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, false)
+
+    @JvmStatic
+    fun setClearClipboardOnLock(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, enabled)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
     }
 
     /**

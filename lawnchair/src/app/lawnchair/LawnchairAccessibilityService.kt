@@ -20,8 +20,11 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
+import app.lawnchair.lawntable.accessibility.LawnTableAccessibilityDispatcher
 
 class LawnchairAccessibilityService : AccessibilityService() {
+
+    private val lawnTableDispatcher by lazy { LawnTableAccessibilityDispatcher(this) }
 
     override fun onServiceConnected() {
         serviceInfo = AccessibilityServiceInfo().apply {
@@ -35,9 +38,11 @@ class LawnchairAccessibilityService : AccessibilityService() {
             packageNames = emptyArray()
         }
         lawnchairApp.accessibilityService = this
+        lawnTableDispatcher.onServiceConnected()
     }
 
     override fun onDestroy() {
+        lawnTableDispatcher.onDestroy()
         lawnchairApp.accessibilityService = null
         super.onDestroy()
     }
@@ -46,5 +51,7 @@ class LawnchairAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {}
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        lawnTableDispatcher.onAccessibilityEvent(event)
+    }
 }

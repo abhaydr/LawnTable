@@ -8,6 +8,9 @@
     <string name="lawntable_clipboard_section_label">Clipboard</string>
     <string name="lawntable_clipboard_tile_enabled_label">Quick Settings tile</string>
     <string name="lawntable_clipboard_tile_enabled_description">Enable the Clear clipboard tile in Quick Settings</string>
+    <string name="lawntable_clipboard_clear_on_lock_label">Clear clipboard when locked</string>
+    <string name="lawntable_clipboard_clear_on_lock_description">Automatically clear the clipboard silently whenever the device is locked (no toast notification)</string>
+    <string name="lawntable_clipboard_clear_on_lock_accessibility_warning">Enable LawnTable\'s Accessibility Service for reliable background clipboard clearing when locked.</string>
     <string name="gesture_handler_clear_clipboard">Clear clipboard</string>
     <string name="clear_clipboard_tile_label">Clear clipboard</string>
     <string name="clipboard_cleaned">Clipboard cleaned</string>

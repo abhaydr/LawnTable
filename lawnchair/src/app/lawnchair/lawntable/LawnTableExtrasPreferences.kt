@@ -31,10 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import app.lawnchair.lawnchairApp
 import app.lawnchair.lawntable.clipboard.ClearClipboardTileService
 import app.lawnchair.lawntable.folder.widget.LargeFolderWidgetProvider
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
@@ -49,6 +51,12 @@ fun LawnTableExtrasPreferences(
     }
     var clipboardTileEnabled by remember(context) {
         mutableStateOf(isClipboardTileEnabled(context))
+    }
+    var clearClipboardOnLock by remember(context) {
+        mutableStateOf(LawnTablePreferences.isClearClipboardOnLock(context))
+    }
+    val isAccessibilityServiceBound = remember(context) {
+        context.lawnchairApp.isAccessibilityServiceBound()
     }
     var largeFolderWidgetEnabled by remember(context) {
         mutableStateOf(isLargeFolderWidgetEnabled(context))
@@ -65,6 +73,12 @@ fun LawnTableExtrasPreferences(
             clipboardTileEnabled = enabled
             setClipboardTileEnabled(context, enabled)
         },
+        clearClipboardOnLock = clearClipboardOnLock,
+        onClearClipboardOnLockChange = { enabled ->
+            clearClipboardOnLock = enabled
+            LawnTablePreferences.setClearClipboardOnLock(context, enabled)
+        },
+        isAccessibilityServiceBound = isAccessibilityServiceBound,
         largeFolderWidgetEnabled = largeFolderWidgetEnabled,
         onLargeFolderWidgetEnabledChange = { enabled ->
             largeFolderWidgetEnabled = enabled
@@ -80,6 +94,9 @@ private fun LawnTableExtrasPreferencesContent(
     onHidePrivateSpaceWhenLockedChange: (Boolean) -> Unit,
     clipboardTileEnabled: Boolean,
     onClipboardTileEnabledChange: (Boolean) -> Unit,
+    clearClipboardOnLock: Boolean,
+    onClearClipboardOnLockChange: (Boolean) -> Unit,
+    isAccessibilityServiceBound: Boolean,
     largeFolderWidgetEnabled: Boolean,
     onLargeFolderWidgetEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -109,6 +126,17 @@ private fun LawnTableExtrasPreferencesContent(
                 label = stringResource(id = R.string.lawntable_clipboard_tile_enabled_label),
                 description = stringResource(id = R.string.lawntable_clipboard_tile_enabled_description),
             )
+            SwitchPreference(
+                checked = clearClipboardOnLock,
+                onCheckedChange = onClearClipboardOnLockChange,
+                label = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_label),
+                description = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_description),
+            )
+            if (clearClipboardOnLock && !isAccessibilityServiceBound) {
+                WarningPreference(
+                    text = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_accessibility_warning),
+                )
+            }
         }
 
         PreferenceGroup(
