@@ -435,6 +435,7 @@ class EdgeSlidersController(
     private companion object {
         const val MAX_BRIGHTNESS = 255
         const val STEP_COUNT = 20
+        const val SWIPE_TRAVEL_FACTOR = 0.45f
         const val HUD_HIDE_DELAY_MS = 800L
         const val EXIT_ANIM_DELAY_MS = 350L
         const val PREVIEW_DURATION_MS = 1500L
