@@ -27,6 +27,10 @@
     <string name="lawntable_edge_action_volume">Volume</string>
     <string name="lawntable_edge_width_label">Edge width</string>
     <string name="lawntable_edge_height_label">Edge height</string>
+    <string name="lawntable_edge_position_label">Vertical position</string>
+    <string name="lawntable_edge_position_top">Top</string>
+    <string name="lawntable_edge_position_center">Center</string>
+    <string name="lawntable_edge_position_bottom">Bottom</string>
     <string name="lawntable_edge_haptics_label">Haptic feedback</string>
     <string name="lawntable_edge_brightness_warning">Modify system settings permission is required for brightness control. Tap here to grant it.</string>
     <string name="lawntable_edge_width_small">Narrow (4%)</string>

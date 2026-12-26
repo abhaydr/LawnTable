@@ -84,6 +84,7 @@ private fun EdgeSlidersPreferenceSection(
     var rightAction by remember(context) { mutableStateOf(LawnTablePreferences.getEdgeRightAction(context)) }
     var widthPercent by remember(context) { mutableIntStateOf(LawnTablePreferences.getEdgeSliderWidthPercent(context)) }
     var heightPercent by remember(context) { mutableIntStateOf(LawnTablePreferences.getEdgeSliderHeightPercent(context)) }
+    var verticalPosition by remember(context) { mutableStateOf(LawnTablePreferences.getEdgeVerticalPosition(context)) }
     var haptics by remember(context) { mutableStateOf(LawnTablePreferences.isEdgeSliderHapticsEnabled(context)) }
     var canWriteSettings by remember(context) { mutableStateOf(Settings.System.canWrite(context)) }
 
@@ -112,6 +113,13 @@ private fun EdgeSlidersPreferenceSection(
             ListPreferenceEntry(value = 65) { stringResource(id = R.string.lawntable_edge_height_tall) },
         )
     }
+    val positionEntries = remember {
+        listOf(
+            ListPreferenceEntry(value = EdgeVerticalPosition.TOP.prefValue) { stringResource(id = R.string.lawntable_edge_position_top) },
+            ListPreferenceEntry(value = EdgeVerticalPosition.CENTER.prefValue) { stringResource(id = R.string.lawntable_edge_position_center) },
+            ListPreferenceEntry(value = EdgeVerticalPosition.BOTTOM.prefValue) { stringResource(id = R.string.lawntable_edge_position_bottom) },
+        )
+    }
 
     val usesBrightness = leftAction == EdgeSliderAction.BRIGHTNESS.prefValue ||
         rightAction == EdgeSliderAction.BRIGHTNESS.prefValue
@@ -124,6 +132,8 @@ private fun EdgeSlidersPreferenceSection(
                 LawnTablePreferences.setEdgeSlidersEnabled(context, it)
                 if (it && usesBrightness && !Settings.System.canWrite(context)) {
                     openWriteSettings(context)
+                } else if (it) {
+                    LawnTableAccessibilityDispatcher.flashEdgeSliderPreviewIfConnected()
                 }
             },
             label = stringResource(id = R.string.lawntable_edge_sliders_enabled_label),
@@ -138,6 +148,8 @@ private fun EdgeSlidersPreferenceSection(
                     LawnTablePreferences.setEdgeLeftAction(context, it)
                     if (it == EdgeSliderAction.BRIGHTNESS.prefValue && !Settings.System.canWrite(context)) {
                         openWriteSettings(context)
+                    } else {
+                        LawnTableAccessibilityDispatcher.flashEdgeSliderPreviewIfConnected()
                     }
                 },
                 label = stringResource(id = R.string.lawntable_edge_left_action_label),
@@ -150,6 +162,8 @@ private fun EdgeSlidersPreferenceSection(
                     LawnTablePreferences.setEdgeRightAction(context, it)
                     if (it == EdgeSliderAction.BRIGHTNESS.prefValue && !Settings.System.canWrite(context)) {
                         openWriteSettings(context)
+                    } else {
+                        LawnTableAccessibilityDispatcher.flashEdgeSliderPreviewIfConnected()
                     }
                 },
                 label = stringResource(id = R.string.lawntable_edge_right_action_label),
@@ -160,6 +174,7 @@ private fun EdgeSlidersPreferenceSection(
                 onValueChange = {
                     widthPercent = it
                     LawnTablePreferences.setEdgeSliderWidthPercent(context, it)
+                    LawnTableAccessibilityDispatcher.flashEdgeSliderPreviewIfConnected()
                 },
                 label = stringResource(id = R.string.lawntable_edge_width_label),
             )
@@ -169,8 +184,19 @@ private fun EdgeSlidersPreferenceSection(
                 onValueChange = {
                     heightPercent = it
                     LawnTablePreferences.setEdgeSliderHeightPercent(context, it)
+                    LawnTableAccessibilityDispatcher.flashEdgeSliderPreviewIfConnected()
                 },
                 label = stringResource(id = R.string.lawntable_edge_height_label),
+            )
+            ListPreference(
+                entries = positionEntries,
+                value = verticalPosition,
+                onValueChange = {
+                    verticalPosition = it
+                    LawnTablePreferences.setEdgeVerticalPosition(context, it)
+                    LawnTableAccessibilityDispatcher.flashEdgeSliderPreviewIfConnected()
+                },
+                label = stringResource(id = R.string.lawntable_edge_position_label),
             )
             SwitchPreference(
                 checked = haptics,

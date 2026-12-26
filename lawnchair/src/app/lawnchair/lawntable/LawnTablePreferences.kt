@@ -37,6 +37,7 @@ object LawnTablePreferences {
     private const val KEY_EDGE_RIGHT_ACTION = "edge_right_action"
     private const val KEY_EDGE_SLIDER_WIDTH_PERCENT = "edge_slider_width_percent"
     private const val KEY_EDGE_SLIDER_HEIGHT_PERCENT = "edge_slider_height_percent"
+    private const val KEY_EDGE_VERTICAL_POSITION = "edge_vertical_position"
     private const val KEY_EDGE_SLIDER_HAPTICS = "edge_slider_haptics"
     private const val KEY_UNIVERSAL_COPY_ENABLED = "universal_copy_enabled"
     private const val KEY_SCREENSHOT_REDACTION_STYLE = "screenshot_redaction_style"
@@ -44,6 +45,7 @@ object LawnTablePreferences {
 
     private const val DEFAULT_EDGE_WIDTH_PERCENT = 5
     private const val DEFAULT_EDGE_HEIGHT_PERCENT = 45
+    private const val DEFAULT_EDGE_VERTICAL_POSITION = "center"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -128,6 +130,19 @@ object LawnTablePreferences {
     fun setEdgeSliderHeightPercent(context: Context, percent: Int) {
         prefs(context).edit {
             putInt(KEY_EDGE_SLIDER_HEIGHT_PERCENT, percent)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getEdgeVerticalPosition(context: Context): String =
+        prefs(context).getString(KEY_EDGE_VERTICAL_POSITION, DEFAULT_EDGE_VERTICAL_POSITION)
+            ?: DEFAULT_EDGE_VERTICAL_POSITION
+
+    @JvmStatic
+    fun setEdgeVerticalPosition(context: Context, position: String) {
+        prefs(context).edit {
+            putString(KEY_EDGE_VERTICAL_POSITION, position)
         }
         LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
     }

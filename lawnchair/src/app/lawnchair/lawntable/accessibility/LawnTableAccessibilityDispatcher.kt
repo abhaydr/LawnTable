@@ -178,5 +178,9 @@ class LawnTableAccessibilityDispatcher(
         fun triggerQuickScreenshotIfConnected() {
             activeDispatcher?.quickScreenshotController?.capture()
         }
+
+        fun flashEdgeSliderPreviewIfConnected() {
+            activeDispatcher?.edgeSlidersController?.flashPreview()
+        }
     }
 }

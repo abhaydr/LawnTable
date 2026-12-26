@@ -24,6 +24,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.media.AudioManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -54,6 +55,18 @@ enum class EdgeSliderAction(val prefValue: String) {
     }
 }
 
+enum class EdgeVerticalPosition(val prefValue: String, val gravity: Int) {
+    TOP("top", Gravity.TOP),
+    CENTER("center", Gravity.CENTER_VERTICAL),
+    BOTTOM("bottom", Gravity.BOTTOM),
+    ;
+
+    companion object {
+        fun fromPref(value: String): EdgeVerticalPosition =
+            entries.firstOrNull { it.prefValue == value } ?: CENTER
+    }
+}
+
 enum class EdgeSide {
     LEFT,
     RIGHT,
@@ -65,6 +78,16 @@ data class EdgeSliderHudState(
     val side: EdgeSide = EdgeSide.RIGHT,
     val action: EdgeSliderAction = EdgeSliderAction.VOLUME,
     val progress: Float = 0f,
+)
+
+@Immutable
+data class EdgeSliderPreviewState(
+    val visible: Boolean = false,
+    val showLeft: Boolean = false,
+    val showRight: Boolean = false,
+    val widthPercent: Int = 5,
+    val heightPercent: Int = 45,
+    val position: EdgeVerticalPosition = EdgeVerticalPosition.CENTER,
 )
 
 /**
@@ -89,12 +112,30 @@ class EdgeSlidersController(
     private var leftStripView: View? = null
     private var rightStripView: View? = null
     private var hudWindow: AccessibilityOverlayWindow? = null
+    private var previewWindow: AccessibilityOverlayWindow? = null
     private var isScreenReceiverRegistered = false
     private var hudState by mutableStateOf(EdgeSliderHudState())
+    private var previewState by mutableStateOf(EdgeSliderPreviewState())
+
+    private val dismissHudRunnable = Runnable {
+        hudWindow?.dismiss()
+    }
 
     private val hideHudRunnable = Runnable {
         hudState = hudState.copy(visible = false)
-        hudWindow?.dismiss()
+        // Wait for AnimatedVisibility exit transition to complete before removing the window.
+        mainHandler.removeCallbacks(dismissHudRunnable)
+        mainHandler.postDelayed(dismissHudRunnable, EXIT_ANIM_DELAY_MS)
+    }
+
+    private val dismissPreviewRunnable = Runnable {
+        previewWindow?.dismiss()
+    }
+
+    private val hidePreviewRunnable = Runnable {
+        previewState = previewState.copy(visible = false)
+        mainHandler.removeCallbacks(dismissPreviewRunnable)
+        mainHandler.postDelayed(dismissPreviewRunnable, EXIT_ANIM_DELAY_MS)
     }
 
     private val screenReceiver = object : BroadcastReceiver() {
@@ -118,16 +159,52 @@ class EdgeSlidersController(
         } else {
             unregisterScreenReceiver()
             detachStrips()
-            hudWindow?.dismiss()
+            dismissAllOverlaysNow()
         }
     }
 
     override fun onDestroy() {
-        mainHandler.removeCallbacks(hideHudRunnable)
+        mainHandler.removeCallbacksAndMessages(null)
         unregisterScreenReceiver()
         detachStrips()
-        hudWindow?.dismiss()
+        dismissAllOverlaysNow()
         hudWindow = null
+        previewWindow = null
+    }
+
+    fun flashPreview() {
+        if (!isEnabled()) return
+        val leftEnabled = EdgeSliderAction.fromPref(LawnTablePreferences.getEdgeLeftAction(service)) != EdgeSliderAction.NONE
+        val rightEnabled = EdgeSliderAction.fromPref(LawnTablePreferences.getEdgeRightAction(service)) != EdgeSliderAction.NONE
+        if (!leftEnabled && !rightEnabled) return
+
+        mainHandler.removeCallbacks(hidePreviewRunnable)
+        mainHandler.removeCallbacks(dismissPreviewRunnable)
+        previewState = EdgeSliderPreviewState(
+            visible = true,
+            showLeft = leftEnabled,
+            showRight = rightEnabled,
+            widthPercent = LawnTablePreferences.getEdgeSliderWidthPercent(service),
+            heightPercent = LawnTablePreferences.getEdgeSliderHeightPercent(service),
+            position = EdgeVerticalPosition.fromPref(LawnTablePreferences.getEdgeVerticalPosition(service)),
+        )
+        val window = previewWindow ?: AccessibilityOverlayWindow(
+            service = service,
+            layoutParams = AccessibilityOverlayWindow.fullScreenPassThroughParams(),
+        ).also { previewWindow = it }
+        window.show {
+            EdgeSliderPreviewOverlay(state = previewState)
+        }
+        mainHandler.postDelayed(hidePreviewRunnable, PREVIEW_DURATION_MS)
+    }
+
+    private fun dismissAllOverlaysNow() {
+        mainHandler.removeCallbacks(hideHudRunnable)
+        mainHandler.removeCallbacks(dismissHudRunnable)
+        mainHandler.removeCallbacks(hidePreviewRunnable)
+        mainHandler.removeCallbacks(dismissPreviewRunnable)
+        hudWindow?.dismiss()
+        previewWindow?.dismiss()
     }
 
     private fun attachStrips() {
@@ -162,6 +239,9 @@ class EdgeSlidersController(
         val heightPx = (LawnTablePreferences.getEdgeSliderHeightPercent(service) / 100f * metrics.heightPixels)
             .roundToInt()
             .coerceAtLeast(touchSlop * 2)
+        val verticalPosition = EdgeVerticalPosition.fromPref(
+            LawnTablePreferences.getEdgeVerticalPosition(service),
+        )
 
         val view = View(service)
         val params = WindowManager.LayoutParams(
@@ -172,19 +252,22 @@ class EdgeSlidersController(
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = (if (side == EdgeSide.LEFT) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
+            gravity = (if (side == EdgeSide.LEFT) Gravity.START else Gravity.END) or
+                verticalPosition.gravity
         }
 
         var downY = 0f
         var dragging = false
         var startProgress = 0f
         var lastHapticBucket = -1
+        var hitBoundary = false
 
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downY = event.rawY
                     dragging = false
+                    hitBoundary = false
                     startProgress = readCurrentProgress(action)
                     lastHapticBucket = (startProgress * HAPTIC_BUCKETS).roundToInt()
                     true
@@ -202,10 +285,19 @@ class EdgeSlidersController(
                         val travel = heightPx.toFloat().coerceAtLeast(1f)
                         val updated = (startProgress + deltaY / travel).coerceIn(0f, 1f)
                         applyProgress(action, updated)
+
+                        val atBoundary = updated <= 0f || updated >= 1f
                         val bucket = (updated * HAPTIC_BUCKETS).roundToInt()
-                        if (bucket != lastHapticBucket && LawnTablePreferences.isEdgeSliderHapticsEnabled(service)) {
-                            lastHapticBucket = bucket
-                            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        if (LawnTablePreferences.isEdgeSliderHapticsEnabled(service)) {
+                            if (atBoundary && !hitBoundary) {
+                                hitBoundary = true
+                                lastHapticBucket = bucket
+                                performBoundaryHaptic(v)
+                            } else if (!atBoundary && bucket != lastHapticBucket) {
+                                hitBoundary = false
+                                lastHapticBucket = bucket
+                                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            }
                         }
                         showHud(side, action, updated)
                     }
@@ -219,6 +311,7 @@ class EdgeSlidersController(
                         scheduleHideHud()
                     }
                     dragging = false
+                    hitBoundary = false
                     true
                 }
 
@@ -231,6 +324,15 @@ class EdgeSlidersController(
             true
         }.getOrDefault(false)
         return if (attached) view else null
+    }
+
+    private fun performBoundaryHaptic(view: View) {
+        val constant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            HapticFeedbackConstants.CONFIRM
+        } else {
+            HapticFeedbackConstants.LONG_PRESS
+        }
+        view.performHapticFeedback(constant)
     }
 
     private fun readCurrentProgress(action: EdgeSliderAction): Float = when (action) {
@@ -282,6 +384,7 @@ class EdgeSlidersController(
         progress: Float,
     ) {
         mainHandler.removeCallbacks(hideHudRunnable)
+        mainHandler.removeCallbacks(dismissHudRunnable)
         hudState = EdgeSliderHudState(
             visible = true,
             side = side,
@@ -330,5 +433,7 @@ class EdgeSlidersController(
         const val MAX_BRIGHTNESS = 255
         const val HAPTIC_BUCKETS = 16
         const val HUD_HIDE_DELAY_MS = 800L
+        const val EXIT_ANIM_DELAY_MS = 350L
+        const val PREVIEW_DURATION_MS = 1500L
     }
 }
