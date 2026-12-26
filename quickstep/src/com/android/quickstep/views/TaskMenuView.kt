@@ -97,7 +97,19 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
     }
 
     override fun handleClose(animate: Boolean) {
-        animateOpenOrClosed(closing = true, animated = false)
+        openCloseAnimator?.let { if (it.isRunning) it.cancel() }
+        openCloseAnimator = null
+        onClosingStartCallback?.run()
+        if (enableRefactorTaskThumbnail()) {
+            taskContainer.updateMenuOpenProgress(0f)
+        }
+        if (enableOverviewIconMenu()) {
+            val iconAppChip = taskContainer.iconView.asView() as? IconAppChipView
+            iconAppChip?.revealAnim(isRevealing = false, isAnimated = false)?.start()
+        } else {
+            taskContainer.thumbnailViewDeprecated.setDimAlpha(0f)
+        }
+        closeComplete()
     }
 
     override fun isOfType(type: Int): Boolean = (type and TYPE_TASK_MENU) != 0
