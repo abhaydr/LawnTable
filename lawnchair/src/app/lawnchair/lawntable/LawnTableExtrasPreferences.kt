@@ -24,7 +24,6 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,8 +36,6 @@ import app.lawnchair.lawntable.accessibility.LawnTableAccessibilityPreferencesSe
 import app.lawnchair.lawntable.clipboard.ClearClipboardTileService
 import app.lawnchair.lawntable.folder.widget.LargeFolderWidgetProvider
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.controls.ListPreference
-import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -58,15 +55,6 @@ fun LawnTableExtrasPreferences(
     }
     var clearClipboardOnLock by remember(context) {
         mutableStateOf(LawnTablePreferences.isClearClipboardOnLock(context))
-    }
-    var clipboardAutoExpireEnabled by remember(context) {
-        mutableStateOf(LawnTablePreferences.isClipboardAutoExpireEnabled(context))
-    }
-    var clipboardAutoExpireSeconds by remember(context) {
-        mutableIntStateOf(LawnTablePreferences.getClipboardAutoExpireSeconds(context))
-    }
-    var clipboardAutoExpireNotify by remember(context) {
-        mutableStateOf(LawnTablePreferences.isClipboardAutoExpireNotifyEnabled(context))
     }
     val isAccessibilityServiceBound = remember(context) {
         context.lawnchairApp.isAccessibilityServiceBound()
@@ -91,21 +79,6 @@ fun LawnTableExtrasPreferences(
             clearClipboardOnLock = enabled
             LawnTablePreferences.setClearClipboardOnLock(context, enabled)
         },
-        clipboardAutoExpireEnabled = clipboardAutoExpireEnabled,
-        onClipboardAutoExpireEnabledChange = { enabled ->
-            clipboardAutoExpireEnabled = enabled
-            LawnTablePreferences.setClipboardAutoExpireEnabled(context, enabled)
-        },
-        clipboardAutoExpireSeconds = clipboardAutoExpireSeconds,
-        onClipboardAutoExpireSecondsChange = { seconds ->
-            clipboardAutoExpireSeconds = seconds
-            LawnTablePreferences.setClipboardAutoExpireSeconds(context, seconds)
-        },
-        clipboardAutoExpireNotify = clipboardAutoExpireNotify,
-        onClipboardAutoExpireNotifyChange = { enabled ->
-            clipboardAutoExpireNotify = enabled
-            LawnTablePreferences.setClipboardAutoExpireNotifyEnabled(context, enabled)
-        },
         isAccessibilityServiceBound = isAccessibilityServiceBound,
         largeFolderWidgetEnabled = largeFolderWidgetEnabled,
         onLargeFolderWidgetEnabledChange = { enabled ->
@@ -124,27 +97,11 @@ private fun LawnTableExtrasPreferencesContent(
     onClipboardTileEnabledChange: (Boolean) -> Unit,
     clearClipboardOnLock: Boolean,
     onClearClipboardOnLockChange: (Boolean) -> Unit,
-    clipboardAutoExpireEnabled: Boolean,
-    onClipboardAutoExpireEnabledChange: (Boolean) -> Unit,
-    clipboardAutoExpireSeconds: Int,
-    onClipboardAutoExpireSecondsChange: (Int) -> Unit,
-    clipboardAutoExpireNotify: Boolean,
-    onClipboardAutoExpireNotifyChange: (Boolean) -> Unit,
     isAccessibilityServiceBound: Boolean,
     largeFolderWidgetEnabled: Boolean,
     onLargeFolderWidgetEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val autoExpireEntries = remember {
-        listOf(
-            ListPreferenceEntry(value = 15) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_15s) },
-            ListPreferenceEntry(value = 30) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_30s) },
-            ListPreferenceEntry(value = 60) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_60s) },
-            ListPreferenceEntry(value = 120) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_120s) },
-            ListPreferenceEntry(value = 300) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_300s) },
-        )
-    }
-
     PreferenceLayout(
         label = stringResource(id = R.string.lawntable_extras_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
@@ -176,26 +133,7 @@ private fun LawnTableExtrasPreferencesContent(
                 label = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_label),
                 description = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_description),
             )
-            SwitchPreference(
-                checked = clipboardAutoExpireEnabled,
-                onCheckedChange = onClipboardAutoExpireEnabledChange,
-                label = stringResource(id = R.string.lawntable_clipboard_auto_expire_label),
-                description = stringResource(id = R.string.lawntable_clipboard_auto_expire_description),
-            )
-            if (clipboardAutoExpireEnabled) {
-                ListPreference(
-                    entries = autoExpireEntries,
-                    value = clipboardAutoExpireSeconds,
-                    onValueChange = onClipboardAutoExpireSecondsChange,
-                    label = stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_label),
-                )
-                SwitchPreference(
-                    checked = clipboardAutoExpireNotify,
-                    onCheckedChange = onClipboardAutoExpireNotifyChange,
-                    label = stringResource(id = R.string.lawntable_clipboard_auto_expire_notify_label),
-                )
-            }
-            if ((clearClipboardOnLock || clipboardAutoExpireEnabled) && !isAccessibilityServiceBound) {
+            if (clearClipboardOnLock && !isAccessibilityServiceBound) {
                 WarningPreference(
                     text = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_accessibility_warning),
                 )

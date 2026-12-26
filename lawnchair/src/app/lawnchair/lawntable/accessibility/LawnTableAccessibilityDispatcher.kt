@@ -27,7 +27,6 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver
-import app.lawnchair.lawntable.clipboard.ClipboardAutoExpireController
 import app.lawnchair.lawntable.clipboard.ClipboardCleaner
 
 /**
@@ -41,10 +40,6 @@ class LawnTableAccessibilityDispatcher(
     private val service: AccessibilityService,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val clipboardAutoExpireController = ClipboardAutoExpireController(
-        context = service,
-        silentClearAction = ::clearClipboardSilently,
-    )
     private val edgeSlidersController = EdgeSlidersController(service)
     private val universalCopyController = UniversalCopyController(service)
     private val quickScreenshotController = QuickScreenshotController(service)
@@ -52,14 +47,12 @@ class LawnTableAccessibilityDispatcher(
         ClearClipboardOnLockReceiver(
             context = service,
             silentClearAction = {
-                clipboardAutoExpireController.cancelPendingExpire()
                 clearClipboardSilently()
                 if (app.lawnchair.lawntable.LawnTablePreferences.isScreenshotClearCacheOnLock(service)) {
                     ScreenshotEditorState.clearTempCache(service)
                 }
             },
         ),
-        clipboardAutoExpireController,
         edgeSlidersController,
         universalCopyController,
     )

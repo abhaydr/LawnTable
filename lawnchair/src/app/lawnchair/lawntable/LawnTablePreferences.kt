@@ -32,9 +32,6 @@ object LawnTablePreferences {
     private const val PREFS_NAME = "lawntable_extras_prefs"
     private const val KEY_HIDE_PRIVATE_SPACE_WHEN_LOCKED = "hide_private_space_when_locked"
     private const val KEY_CLEAR_CLIPBOARD_ON_LOCK = "clear_clipboard_on_lock"
-    private const val KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED = "clipboard_auto_expire_enabled"
-    private const val KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS = "clipboard_auto_expire_seconds"
-    private const val KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY = "clipboard_auto_expire_notify"
     private const val KEY_EDGE_SLIDERS_ENABLED = "edge_sliders_enabled"
     private const val KEY_EDGE_LEFT_ACTION = "edge_left_action"
     private const val KEY_EDGE_RIGHT_ACTION = "edge_right_action"
@@ -45,7 +42,6 @@ object LawnTablePreferences {
     private const val KEY_SCREENSHOT_REDACTION_STYLE = "screenshot_redaction_style"
     private const val KEY_SCREENSHOT_CLEAR_CACHE_ON_LOCK = "screenshot_clear_cache_on_lock"
 
-    private const val DEFAULT_CLIPBOARD_AUTO_EXPIRE_SECONDS = 60
     private const val DEFAULT_EDGE_WIDTH_PERCENT = 5
     private const val DEFAULT_EDGE_HEIGHT_PERCENT = 45
 
@@ -74,41 +70,6 @@ object LawnTablePreferences {
             putBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, enabled)
         }
         LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
-    }
-
-    @JvmStatic
-    fun isClipboardAutoExpireEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED, false)
-
-    @JvmStatic
-    fun setClipboardAutoExpireEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit {
-            putBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED, enabled)
-        }
-        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
-    }
-
-    @JvmStatic
-    fun getClipboardAutoExpireSeconds(context: Context): Int =
-        prefs(context).getInt(KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS, DEFAULT_CLIPBOARD_AUTO_EXPIRE_SECONDS)
-
-    @JvmStatic
-    fun setClipboardAutoExpireSeconds(context: Context, seconds: Int) {
-        prefs(context).edit {
-            putInt(KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS, seconds)
-        }
-        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
-    }
-
-    @JvmStatic
-    fun isClipboardAutoExpireNotifyEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY, false)
-
-    @JvmStatic
-    fun setClipboardAutoExpireNotifyEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit {
-            putBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY, enabled)
-        }
     }
 
     @JvmStatic
