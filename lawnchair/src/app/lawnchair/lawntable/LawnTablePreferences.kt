@@ -35,9 +35,6 @@ object LawnTablePreferences {
     private const val KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED = "clipboard_auto_expire_enabled"
     private const val KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS = "clipboard_auto_expire_seconds"
     private const val KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY = "clipboard_auto_expire_notify"
-    private const val KEY_URL_CLEANER_ENABLED = "url_cleaner_enabled"
-    private const val KEY_URL_CLEANER_CUSTOM_PARAMS = "url_cleaner_custom_params"
-    private const val KEY_URL_CLEANER_NOTIFY = "url_cleaner_notify"
     private const val KEY_EDGE_SLIDERS_ENABLED = "edge_sliders_enabled"
     private const val KEY_EDGE_LEFT_ACTION = "edge_left_action"
     private const val KEY_EDGE_RIGHT_ACTION = "edge_right_action"
@@ -111,40 +108,6 @@ object LawnTablePreferences {
     fun setClipboardAutoExpireNotifyEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit {
             putBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY, enabled)
-        }
-    }
-
-    @JvmStatic
-    fun isUrlCleanerEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_URL_CLEANER_ENABLED, false)
-
-    @JvmStatic
-    fun setUrlCleanerEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit {
-            putBoolean(KEY_URL_CLEANER_ENABLED, enabled)
-        }
-        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
-    }
-
-    @JvmStatic
-    fun getUrlCleanerCustomParams(context: Context): String =
-        prefs(context).getString(KEY_URL_CLEANER_CUSTOM_PARAMS, "") ?: ""
-
-    @JvmStatic
-    fun setUrlCleanerCustomParams(context: Context, params: String) {
-        prefs(context).edit {
-            putString(KEY_URL_CLEANER_CUSTOM_PARAMS, params)
-        }
-    }
-
-    @JvmStatic
-    fun isUrlCleanerNotifyEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_URL_CLEANER_NOTIFY, true)
-
-    @JvmStatic
-    fun setUrlCleanerNotifyEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit {
-            putBoolean(KEY_URL_CLEANER_NOTIFY, enabled)
         }
     }
 

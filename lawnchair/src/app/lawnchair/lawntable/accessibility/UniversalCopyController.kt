@@ -27,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.lawnchair.lawntable.LawnTablePreferences
-import app.lawnchair.lawntable.clipboard.UrlTrackingCleaner
 import com.android.launcher3.R
 
 @Immutable
@@ -35,7 +34,6 @@ data class CopiedTextBlock(
     val id: Int,
     val text: String,
     val bounds: Rect,
-    val isUrl: Boolean,
 )
 
 @Immutable
@@ -120,7 +118,6 @@ class UniversalCopyController(
                 onToggleViewMode = ::toggleViewMode,
                 onSelectAll = ::selectAll,
                 onCopySelected = ::copySelectedAndDismiss,
-                onCleanAndCopyUrl = ::cleanAndCopyUrlAndDismiss,
                 onDismiss = ::dismiss,
             )
         }
@@ -161,15 +158,6 @@ class UniversalCopyController(
         dismiss()
     }
 
-    private fun cleanAndCopyUrlAndDismiss(rawText: String) {
-        val customParams = UrlTrackingCleaner.parseCustomParams(
-            LawnTablePreferences.getUrlCleanerCustomParams(service),
-        )
-        val cleaned = UrlTrackingCleaner.cleanText(rawText, customParams).cleaned
-        copyPlainText(cleaned)
-        dismiss()
-    }
-
     private fun copyPlainText(text: String) {
         val cm = service.getSystemService(ClipboardManager::class.java) ?: return
         runCatching {
@@ -203,7 +191,6 @@ class UniversalCopyController(
                         id = out.size,
                         text = candidate,
                         bounds = rect,
-                        isUrl = UrlTrackingCleaner.containsUrl(candidate),
                     ),
                 )
             }

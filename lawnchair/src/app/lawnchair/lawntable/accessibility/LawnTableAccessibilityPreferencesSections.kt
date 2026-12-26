@@ -36,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.lawnchair.lawnchairApp
 import app.lawnchair.lawntable.LawnTablePreferences
 import app.lawnchair.ui.preferences.components.controls.ListPreference
@@ -83,6 +85,11 @@ private fun EdgeSlidersPreferenceSection(
     var widthPercent by remember(context) { mutableIntStateOf(LawnTablePreferences.getEdgeSliderWidthPercent(context)) }
     var heightPercent by remember(context) { mutableIntStateOf(LawnTablePreferences.getEdgeSliderHeightPercent(context)) }
     var haptics by remember(context) { mutableStateOf(LawnTablePreferences.isEdgeSliderHapticsEnabled(context)) }
+    var canWriteSettings by remember(context) { mutableStateOf(Settings.System.canWrite(context)) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        canWriteSettings = Settings.System.canWrite(context)
+    }
 
     val actionEntries = remember {
         listOf(
@@ -108,9 +115,6 @@ private fun EdgeSlidersPreferenceSection(
 
     val usesBrightness = leftAction == EdgeSliderAction.BRIGHTNESS.prefValue ||
         rightAction == EdgeSliderAction.BRIGHTNESS.prefValue
-    val canWriteSettings = remember(context, enabled, leftAction, rightAction) {
-        Settings.System.canWrite(context)
-    }
 
     PreferenceGroup(heading = stringResource(id = R.string.lawntable_edge_sliders_section_label)) {
         SwitchPreference(
@@ -118,6 +122,9 @@ private fun EdgeSlidersPreferenceSection(
             onCheckedChange = {
                 enabled = it
                 LawnTablePreferences.setEdgeSlidersEnabled(context, it)
+                if (it && usesBrightness && !Settings.System.canWrite(context)) {
+                    openWriteSettings(context)
+                }
             },
             label = stringResource(id = R.string.lawntable_edge_sliders_enabled_label),
             description = stringResource(id = R.string.lawntable_edge_sliders_enabled_description),
@@ -129,6 +136,9 @@ private fun EdgeSlidersPreferenceSection(
                 onValueChange = {
                     leftAction = it
                     LawnTablePreferences.setEdgeLeftAction(context, it)
+                    if (it == EdgeSliderAction.BRIGHTNESS.prefValue && !Settings.System.canWrite(context)) {
+                        openWriteSettings(context)
+                    }
                 },
                 label = stringResource(id = R.string.lawntable_edge_left_action_label),
             )
@@ -138,6 +148,9 @@ private fun EdgeSlidersPreferenceSection(
                 onValueChange = {
                     rightAction = it
                     LawnTablePreferences.setEdgeRightAction(context, it)
+                    if (it == EdgeSliderAction.BRIGHTNESS.prefValue && !Settings.System.canWrite(context)) {
+                        openWriteSettings(context)
+                    }
                 },
                 label = stringResource(id = R.string.lawntable_edge_right_action_label),
             )
@@ -170,13 +183,7 @@ private fun EdgeSlidersPreferenceSection(
             if (usesBrightness && !canWriteSettings) {
                 WarningPreference(
                     text = stringResource(id = R.string.lawntable_edge_brightness_warning),
-                    modifier = Modifier.clickable {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                            Uri.parse("package:${context.packageName}"),
-                        )
-                        runCatching { context.startActivity(intent) }
-                    },
+                    modifier = Modifier.clickable { openWriteSettings(context) },
                 )
             }
             if (!isAccessibilityBound) {
@@ -186,6 +193,14 @@ private fun EdgeSlidersPreferenceSection(
             }
         }
     }
+}
+
+private fun openWriteSettings(context: Context) {
+    val intent = Intent(
+        Settings.ACTION_MANAGE_WRITE_SETTINGS,
+        Uri.parse("package:${context.packageName}"),
+    )
+    runCatching { context.startActivity(intent) }
 }
 
 @Composable

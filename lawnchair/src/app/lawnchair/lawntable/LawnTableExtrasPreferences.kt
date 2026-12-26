@@ -22,12 +22,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,10 +33,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import app.lawnchair.lawnchairApp
+import app.lawnchair.lawntable.accessibility.LawnTableAccessibilityPreferencesSections
 import app.lawnchair.lawntable.clipboard.ClearClipboardTileService
 import app.lawnchair.lawntable.folder.widget.LargeFolderWidgetProvider
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
@@ -74,33 +68,11 @@ fun LawnTableExtrasPreferences(
     var clipboardAutoExpireNotify by remember(context) {
         mutableStateOf(LawnTablePreferences.isClipboardAutoExpireNotifyEnabled(context))
     }
-    var urlCleanerEnabled by remember(context) {
-        mutableStateOf(LawnTablePreferences.isUrlCleanerEnabled(context))
-    }
-    var urlCleanerNotify by remember(context) {
-        mutableStateOf(LawnTablePreferences.isUrlCleanerNotifyEnabled(context))
-    }
-    var urlCleanerCustomParams by remember(context) {
-        mutableStateOf(LawnTablePreferences.getUrlCleanerCustomParams(context))
-    }
-    var showCustomParamsDialog by remember { mutableStateOf(false) }
     val isAccessibilityServiceBound = remember(context) {
         context.lawnchairApp.isAccessibilityServiceBound()
     }
     var largeFolderWidgetEnabled by remember(context) {
         mutableStateOf(isLargeFolderWidgetEnabled(context))
-    }
-
-    if (showCustomParamsDialog) {
-        UrlCleanerCustomParamsDialog(
-            initialValue = urlCleanerCustomParams,
-            onDismiss = { showCustomParamsDialog = false },
-            onSave = { updated ->
-                urlCleanerCustomParams = updated
-                LawnTablePreferences.setUrlCleanerCustomParams(context, updated)
-                showCustomParamsDialog = false
-            },
-        )
     }
 
     LawnTableExtrasPreferencesContent(
@@ -134,18 +106,6 @@ fun LawnTableExtrasPreferences(
             clipboardAutoExpireNotify = enabled
             LawnTablePreferences.setClipboardAutoExpireNotifyEnabled(context, enabled)
         },
-        urlCleanerEnabled = urlCleanerEnabled,
-        onUrlCleanerEnabledChange = { enabled ->
-            urlCleanerEnabled = enabled
-            LawnTablePreferences.setUrlCleanerEnabled(context, enabled)
-        },
-        urlCleanerNotify = urlCleanerNotify,
-        onUrlCleanerNotifyChange = { enabled ->
-            urlCleanerNotify = enabled
-            LawnTablePreferences.setUrlCleanerNotifyEnabled(context, enabled)
-        },
-        urlCleanerCustomParams = urlCleanerCustomParams,
-        onEditUrlCleanerCustomParams = { showCustomParamsDialog = true },
         isAccessibilityServiceBound = isAccessibilityServiceBound,
         largeFolderWidgetEnabled = largeFolderWidgetEnabled,
         onLargeFolderWidgetEnabledChange = { enabled ->
@@ -170,12 +130,6 @@ private fun LawnTableExtrasPreferencesContent(
     onClipboardAutoExpireSecondsChange: (Int) -> Unit,
     clipboardAutoExpireNotify: Boolean,
     onClipboardAutoExpireNotifyChange: (Boolean) -> Unit,
-    urlCleanerEnabled: Boolean,
-    onUrlCleanerEnabledChange: (Boolean) -> Unit,
-    urlCleanerNotify: Boolean,
-    onUrlCleanerNotifyChange: (Boolean) -> Unit,
-    urlCleanerCustomParams: String,
-    onEditUrlCleanerCustomParams: () -> Unit,
     isAccessibilityServiceBound: Boolean,
     largeFolderWidgetEnabled: Boolean,
     onLargeFolderWidgetEnabledChange: (Boolean) -> Unit,
@@ -248,32 +202,7 @@ private fun LawnTableExtrasPreferencesContent(
             }
         }
 
-        PreferenceGroup(
-            heading = stringResource(id = R.string.lawntable_url_cleaner_section_label),
-        ) {
-            SwitchPreference(
-                checked = urlCleanerEnabled,
-                onCheckedChange = onUrlCleanerEnabledChange,
-                label = stringResource(id = R.string.lawntable_url_cleaner_enabled_label),
-                description = stringResource(id = R.string.lawntable_url_cleaner_enabled_description),
-            )
-            if (urlCleanerEnabled) {
-                SwitchPreference(
-                    checked = urlCleanerNotify,
-                    onCheckedChange = onUrlCleanerNotifyChange,
-                    label = stringResource(id = R.string.lawntable_url_cleaner_notify_label),
-                )
-                ClickablePreference(
-                    label = stringResource(id = R.string.lawntable_url_cleaner_custom_params_label),
-                    subtitle = urlCleanerCustomParams.ifBlank {
-                        stringResource(id = R.string.lawntable_url_cleaner_custom_params_empty)
-                    },
-                    onClick = onEditUrlCleanerCustomParams,
-                )
-            }
-        }
-
-        app.lawnchair.lawntable.accessibility.LawnTableAccessibilityPreferencesSections()
+        LawnTableAccessibilityPreferencesSections()
 
         PreferenceGroup(
             heading = stringResource(id = R.string.lawntable_large_folder_section_label),
@@ -330,49 +259,5 @@ private fun setComponentEnabled(context: Context, componentName: ComponentName, 
         componentName,
         newState,
         PackageManager.DONT_KILL_APP,
-    )
-}
-
-@Composable
-private fun UrlCleanerCustomParamsDialog(
-    initialValue: String,
-    onDismiss: () -> Unit,
-    onSave: (String) -> Unit,
-) {
-    var text by remember(initialValue) { mutableStateOf(initialValue) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_label))
-        },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    placeholder = {
-                        Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_hint))
-                    },
-                    singleLine = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(text.trim()) }) {
-                Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_save))
-            }
-        },
-        dismissButton = {
-            androidx.compose.foundation.layout.Row {
-                TextButton(onClick = { text = "" }) {
-                    Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_reset))
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_cancel))
-                }
-            }
-        },
     )
 }

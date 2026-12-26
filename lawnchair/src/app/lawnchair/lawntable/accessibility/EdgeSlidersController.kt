@@ -65,14 +65,14 @@ data class EdgeSliderHudState(
     val side: EdgeSide = EdgeSide.RIGHT,
     val action: EdgeSliderAction = EdgeSliderAction.VOLUME,
     val progress: Float = 0f,
-    val isSoftwareDim: Boolean = false,
 )
 
 /**
  * Attaches configurable left/right vertical edge strips via `TYPE_ACCESSIBILITY_OVERLAY`
- * to adjust media volume or screen brightness smoothly from inside any app.
+ * to adjust media volume or real hardware screen brightness smoothly from inside any app.
  *
- * Falls back to a local software dim overlay when `WRITE_SETTINGS` is not granted.
+ * Brightness requires `Settings.System.canWrite(context)` (`WRITE_SETTINGS`); when not granted,
+ * the brightness slider does nothing instead of applying a fake overlay.
  */
 class EdgeSlidersController(
     private val service: AccessibilityService,
@@ -88,10 +88,8 @@ class EdgeSlidersController(
 
     private var leftStripView: View? = null
     private var rightStripView: View? = null
-    private var dimOverlayView: View? = null
     private var hudWindow: AccessibilityOverlayWindow? = null
     private var isScreenReceiverRegistered = false
-    private var screenDimAlpha = 0f
     private var hudState by mutableStateOf(EdgeSliderHudState())
 
     private val hideHudRunnable = Runnable {
@@ -120,7 +118,6 @@ class EdgeSlidersController(
         } else {
             unregisterScreenReceiver()
             detachStrips()
-            removeDimOverlay()
             hudWindow?.dismiss()
         }
     }
@@ -129,7 +126,6 @@ class EdgeSlidersController(
         mainHandler.removeCallbacks(hideHudRunnable)
         unregisterScreenReceiver()
         detachStrips()
-        removeDimOverlay()
         hudWindow?.dismiss()
         hudWindow = null
     }
@@ -200,15 +196,18 @@ class EdgeSlidersController(
                         dragging = true
                     }
                     if (dragging) {
+                        if (action == EdgeSliderAction.BRIGHTNESS && !Settings.System.canWrite(service)) {
+                            return@setOnTouchListener true
+                        }
                         val travel = heightPx.toFloat().coerceAtLeast(1f)
                         val updated = (startProgress + deltaY / travel).coerceIn(0f, 1f)
-                        val isSoftwareDim = applyProgress(action, updated)
+                        applyProgress(action, updated)
                         val bucket = (updated * HAPTIC_BUCKETS).roundToInt()
                         if (bucket != lastHapticBucket && LawnTablePreferences.isEdgeSliderHapticsEnabled(service)) {
                             lastHapticBucket = bucket
                             v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         }
-                        showHud(side, action, updated, isSoftwareDim)
+                        showHud(side, action, updated)
                     }
                     true
                 }
@@ -242,34 +241,27 @@ class EdgeSlidersController(
         }
 
         EdgeSliderAction.BRIGHTNESS -> {
-            if (Settings.System.canWrite(service)) {
-                val current = runCatching {
-                    Settings.System.getInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
-                }.getOrDefault(MAX_BRIGHTNESS / 2)
-                current.toFloat() / MAX_BRIGHTNESS.toFloat()
-            } else {
-                (1f - (screenDimAlpha / MAX_DIM_ALPHA)).coerceIn(0f, 1f)
-            }
+            if (!Settings.System.canWrite(service)) return 0f
+            val current = runCatching {
+                Settings.System.getInt(service.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+            }.getOrDefault(MAX_BRIGHTNESS / 2)
+            current.toFloat() / MAX_BRIGHTNESS.toFloat()
         }
 
         EdgeSliderAction.NONE -> 0f
     }
 
-    /**
-     * Applies [progress] (`0f..1f`) and returns `true` when brightness fell back to software dimming.
-     */
-    private fun applyProgress(action: EdgeSliderAction, progress: Float): Boolean = when (action) {
-        EdgeSliderAction.VOLUME -> {
-            val am = audioManager ?: return false
-            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-            val target = (progress * max).roundToInt().coerceIn(0, max)
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
-            false
-        }
+    private fun applyProgress(action: EdgeSliderAction, progress: Float) {
+        when (action) {
+            EdgeSliderAction.VOLUME -> {
+                val am = audioManager ?: return
+                val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                val target = (progress * max).roundToInt().coerceIn(0, max)
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+            }
 
-        EdgeSliderAction.BRIGHTNESS -> {
-            if (Settings.System.canWrite(service)) {
-                removeDimOverlay()
+            EdgeSliderAction.BRIGHTNESS -> {
+                if (!Settings.System.canWrite(service)) return
                 val target = (progress * MAX_BRIGHTNESS).roundToInt().coerceIn(1, MAX_BRIGHTNESS)
                 runCatching {
                     Settings.System.putInt(
@@ -278,51 +270,16 @@ class EdgeSlidersController(
                         target,
                     )
                 }
-                false
-            } else {
-                screenDimAlpha = ((1f - progress) * MAX_DIM_ALPHA).coerceIn(0f, MAX_DIM_ALPHA)
-                updateDimOverlay(screenDimAlpha)
-                true
             }
-        }
 
-        EdgeSliderAction.NONE -> false
-    }
-
-    private fun updateDimOverlay(alpha: Float) {
-        val wm = windowManager ?: return
-        if (alpha <= 0.01f) {
-            removeDimOverlay()
-            return
+            EdgeSliderAction.NONE -> Unit
         }
-        val view = dimOverlayView ?: View(service).apply {
-            setBackgroundColor(android.graphics.Color.BLACK)
-        }.also { newView ->
-            val params = AccessibilityOverlayWindow.fullScreenPassThroughParams()
-            val attached = runCatching {
-                wm.addView(newView, params)
-                true
-            }.getOrDefault(false)
-            if (attached) {
-                dimOverlayView = newView
-            } else {
-                return
-            }
-        }
-        view.alpha = alpha
-    }
-
-    private fun removeDimOverlay() {
-        val view = dimOverlayView ?: return
-        dimOverlayView = null
-        runCatching { windowManager?.removeViewImmediate(view) }
     }
 
     private fun showHud(
         side: EdgeSide,
         action: EdgeSliderAction,
         progress: Float,
-        isSoftwareDim: Boolean,
     ) {
         mainHandler.removeCallbacks(hideHudRunnable)
         hudState = EdgeSliderHudState(
@@ -330,7 +287,6 @@ class EdgeSlidersController(
             side = side,
             action = action,
             progress = progress,
-            isSoftwareDim = isSoftwareDim,
         )
         val window = hudWindow ?: AccessibilityOverlayWindow(
             service = service,
@@ -372,7 +328,6 @@ class EdgeSlidersController(
 
     private companion object {
         const val MAX_BRIGHTNESS = 255
-        const val MAX_DIM_ALPHA = 0.85f
         const val HAPTIC_BUCKETS = 16
         const val HUD_HIDE_DELAY_MS = 800L
     }

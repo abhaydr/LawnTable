@@ -21,20 +21,6 @@
     <string name="lawntable_clipboard_auto_expire_delay_300s">5 minutes</string>
     <string name="lawntable_clipboard_auto_expire_notify_label">Show toast when expired</string>
     <string name="lawntable_clipboard_auto_expired_toast">Clipboard expired and cleared</string>
-    <string name="lawntable_url_cleaner_section_label">Link Privacy</string>
-    <string name="lawntable_url_cleaner_enabled_label">Clean tracking URLs on copy</string>
-    <string name="lawntable_url_cleaner_enabled_description">Strip utm_*, fbclid, gclid, and other tracking parameters locally when copying links</string>
-    <string name="lawntable_url_cleaner_notify_label">Show cleaned count toast</string>
-    <string name="lawntable_url_cleaner_custom_params_label">Custom parameters</string>
-    <string name="lawntable_url_cleaner_custom_params_empty">None added (using built-in tracking list)</string>
-    <string name="lawntable_url_cleaner_custom_params_hint">Comma-separated keys, e.g. ref, spm</string>
-    <string name="lawntable_url_cleaner_custom_params_reset">Reset</string>
-    <string name="lawntable_url_cleaner_custom_params_save">Save</string>
-    <string name="lawntable_url_cleaner_custom_params_cancel">Cancel</string>
-    <plurals name="lawntable_url_cleaner_toast">
-        <item quantity="one">Removed %d tracking parameter</item>
-        <item quantity="other">Removed %d tracking parameters</item>
-    </plurals>
     <string name="gesture_handler_clear_clipboard">Clear clipboard</string>
     <string name="clear_clipboard_tile_label">Clear clipboard</string>
     <string name="clipboard_cleaned">Clipboard cleaned</string>
@@ -52,7 +38,7 @@
     <string name="lawntable_edge_width_label">Edge width</string>
     <string name="lawntable_edge_height_label">Edge height</string>
     <string name="lawntable_edge_haptics_label">Haptic feedback</string>
-    <string name="lawntable_edge_brightness_warning">Grant \"Modify system settings\" for hardware brightness control. Otherwise a local software dim overlay is used.</string>
+    <string name="lawntable_edge_brightness_warning">Modify system settings permission is required for brightness control. Tap here to grant it.</string>
     <string name="lawntable_edge_width_small">Narrow (4%)</string>
     <string name="lawntable_edge_width_medium">Standard (5%)</string>
     <string name="lawntable_edge_width_wide">Wide (8%)</string>
@@ -68,7 +54,6 @@
     <string name="lawntable_universal_copy_disabled_toast">Enable Universal Copy in LawnTable Extras first</string>
     <string name="lawntable_universal_copy_empty_toast">No readable text found on screen</string>
     <string name="lawntable_universal_copy_copied_toast">Copied selected text</string>
-    <string name="lawntable_universal_copy_clean_url">Clean URL</string>
     <string name="lawntable_universal_copy_toggle_view">Switch view</string>
     <string name="lawntable_universal_copy_copy_count">Copy (%d)</string>
     <string name="lawntable_quick_screenshot_section_label">Privacy-Safe Screenshot</string>

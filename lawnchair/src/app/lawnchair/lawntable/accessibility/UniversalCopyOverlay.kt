@@ -34,10 +34,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.ViewQuilt
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -68,7 +66,6 @@ fun UniversalCopyOverlay(
     onToggleViewMode: () -> Unit,
     onSelectAll: () -> Unit,
     onCopySelected: () -> Unit,
-    onCleanAndCopyUrl: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -81,7 +78,6 @@ fun UniversalCopyOverlay(
                 UniversalCopyListSheet(
                     state = state,
                     onToggleBlock = onToggleBlock,
-                    onCleanAndCopyUrl = onCleanAndCopyUrl,
                     modifier = Modifier
                         .align(Alignment.Center)
                         .fillMaxWidth()
@@ -148,7 +144,6 @@ private fun UniversalCopySpatialCanvas(
 private fun UniversalCopyListSheet(
     state: UniversalCopyUiState,
     onToggleBlock: (Int) -> Unit,
-    onCleanAndCopyUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -181,23 +176,6 @@ private fun UniversalCopyListSheet(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
-                            if (block.isUrl) {
-                                AssistChip(
-                                    onClick = { onCleanAndCopyUrl(block.text) },
-                                    label = {
-                                        Text(
-                                            text = stringResource(id = R.string.lawntable_universal_copy_clean_url),
-                                            style = MaterialTheme.typography.labelMedium,
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.LinkOff,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                )
-                            }
                         }
                     }
                 }

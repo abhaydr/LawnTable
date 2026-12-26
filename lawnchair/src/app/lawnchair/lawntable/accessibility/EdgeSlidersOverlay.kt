@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
@@ -53,9 +52,8 @@ fun EdgeSlidersOverlay(
         EdgeSide.LEFT -> Alignment.CenterStart
         EdgeSide.RIGHT -> Alignment.CenterEnd
     }
-    val icon = when {
-        state.action == EdgeSliderAction.VOLUME -> Icons.Rounded.VolumeUp
-        state.isSoftwareDim -> Icons.Rounded.BrightnessLow
+    val icon = when (state.action) {
+        EdgeSliderAction.VOLUME -> Icons.Rounded.VolumeUp
         else -> Icons.Rounded.BrightnessMedium
     }
     val contentDescription = when (state.action) {

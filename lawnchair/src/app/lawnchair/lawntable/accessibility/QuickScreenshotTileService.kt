@@ -16,12 +16,14 @@
 
 package app.lawnchair.lawntable.accessibility
 
+import android.app.PendingIntent
+import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /**
  * Opt-in Quick Settings tile to trigger [QuickScreenshotController] on demand.
- * Disabled by default in AndroidManifest.xml.
+ * Collapses the Quick Settings panel first via [AccessibilityActionActivity].
  */
 class QuickScreenshotTileService : TileService() {
     override fun onStartListening() {
@@ -34,6 +36,25 @@ class QuickScreenshotTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        LawnTableAccessibilityDispatcher.triggerQuickScreenshotIfConnected()
+        val intent = AccessibilityActionActivity.createIntent(
+            this,
+            AccessibilityActionActivity.ACTION_QUICK_SCREENSHOT,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val pendingIntent = PendingIntent.getActivity(
+                this,
+                REQUEST_CODE_QUICK_SCREENSHOT,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            startActivityAndCollapse(pendingIntent)
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
+    }
+
+    private companion object {
+        const val REQUEST_CODE_QUICK_SCREENSHOT = 1002
     }
 }

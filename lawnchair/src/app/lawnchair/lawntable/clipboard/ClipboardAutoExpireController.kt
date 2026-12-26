@@ -54,17 +54,13 @@ class ClipboardAutoExpireController(
     }
 
     override fun isEnabled(): Boolean =
-        LawnTablePreferences.isClipboardAutoExpireEnabled(context) ||
-            LawnTablePreferences.isUrlCleanerEnabled(context)
+        LawnTablePreferences.isClipboardAutoExpireEnabled(context)
 
     override fun onPreferencesChanged() {
         if (isEnabled()) {
             registerListener()
         } else {
             unregisterListener()
-            cancelPendingExpire()
-        }
-        if (!LawnTablePreferences.isClipboardAutoExpireEnabled(context)) {
             cancelPendingExpire()
         }
     }
@@ -82,45 +78,12 @@ class ClipboardAutoExpireController(
 
     private fun handlePrimaryClipChanged() {
         val manager = clipboardManager ?: return
-        val clip = runCatching { manager.primaryClip }.getOrNull()
-        if (clip == null || clip.itemCount == 0) {
+        val description = runCatching { manager.primaryClipDescription }.getOrNull()
+        if (description == null) {
             cancelPendingExpire()
             return
         }
 
-        val itemText = runCatching { clip.getItemAt(0)?.coerceToText(context)?.toString() }.getOrNull()
-        if (itemText.isNullOrEmpty()) {
-            cancelPendingExpire()
-            return
-        }
-
-        // Step 1: Optionally sanitize tracking URL parameters locally.
-        if (LawnTablePreferences.isUrlCleanerEnabled(context)) {
-            val customParams = UrlTrackingCleaner.parseCustomParams(
-                LawnTablePreferences.getUrlCleanerCustomParams(context),
-            )
-            val result = UrlTrackingCleaner.cleanText(itemText, customParams)
-            if (result.wasModified) {
-                isSelfUpdating = true
-                val updated = runCatching {
-                    manager.setPrimaryClip(ClipData.newPlainText("Cleaned URL", result.cleaned))
-                    true
-                }.getOrDefault(false)
-                isSelfUpdating = false
-
-                if (updated && LawnTablePreferences.isUrlCleanerNotifyEnabled(context)) {
-                    val count = result.removedParams.size
-                    val msg = context.resources.getQuantityString(
-                        R.plurals.lawntable_url_cleaner_toast,
-                        count,
-                        count,
-                    )
-                    Toast.makeText(context.applicationContext, msg, Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
-        // Step 2: Schedule clipboard auto-expire using a generation token so newer copies reset timer.
         if (LawnTablePreferences.isClipboardAutoExpireEnabled(context)) {
             scheduleExpire()
         }
