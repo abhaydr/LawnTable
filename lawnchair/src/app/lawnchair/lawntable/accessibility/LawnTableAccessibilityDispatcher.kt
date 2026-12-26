@@ -27,6 +27,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver
+import app.lawnchair.lawntable.clipboard.ClipboardAutoExpireController
 import app.lawnchair.lawntable.clipboard.ClipboardCleaner
 
 /**
@@ -40,11 +41,19 @@ class LawnTableAccessibilityDispatcher(
     private val service: AccessibilityService,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val clipboardAutoExpireController = ClipboardAutoExpireController(
+        context = service,
+        silentClearAction = ::clearClipboardSilently,
+    )
     private val modules: List<AccessibilityFeatureModule> = listOf(
         ClearClipboardOnLockReceiver(
             context = service,
-            silentClearAction = ::clearClipboardSilently,
+            silentClearAction = {
+                clipboardAutoExpireController.cancelPendingExpire()
+                clearClipboardSilently()
+            },
         ),
+        clipboardAutoExpireController,
     )
 
     fun onServiceConnected() {

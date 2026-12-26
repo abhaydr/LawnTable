@@ -22,8 +22,15 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +42,9 @@ import app.lawnchair.lawnchairApp
 import app.lawnchair.lawntable.clipboard.ClearClipboardTileService
 import app.lawnchair.lawntable.folder.widget.LargeFolderWidgetProvider
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -55,11 +65,42 @@ fun LawnTableExtrasPreferences(
     var clearClipboardOnLock by remember(context) {
         mutableStateOf(LawnTablePreferences.isClearClipboardOnLock(context))
     }
+    var clipboardAutoExpireEnabled by remember(context) {
+        mutableStateOf(LawnTablePreferences.isClipboardAutoExpireEnabled(context))
+    }
+    var clipboardAutoExpireSeconds by remember(context) {
+        mutableIntStateOf(LawnTablePreferences.getClipboardAutoExpireSeconds(context))
+    }
+    var clipboardAutoExpireNotify by remember(context) {
+        mutableStateOf(LawnTablePreferences.isClipboardAutoExpireNotifyEnabled(context))
+    }
+    var urlCleanerEnabled by remember(context) {
+        mutableStateOf(LawnTablePreferences.isUrlCleanerEnabled(context))
+    }
+    var urlCleanerNotify by remember(context) {
+        mutableStateOf(LawnTablePreferences.isUrlCleanerNotifyEnabled(context))
+    }
+    var urlCleanerCustomParams by remember(context) {
+        mutableStateOf(LawnTablePreferences.getUrlCleanerCustomParams(context))
+    }
+    var showCustomParamsDialog by remember { mutableStateOf(false) }
     val isAccessibilityServiceBound = remember(context) {
         context.lawnchairApp.isAccessibilityServiceBound()
     }
     var largeFolderWidgetEnabled by remember(context) {
         mutableStateOf(isLargeFolderWidgetEnabled(context))
+    }
+
+    if (showCustomParamsDialog) {
+        UrlCleanerCustomParamsDialog(
+            initialValue = urlCleanerCustomParams,
+            onDismiss = { showCustomParamsDialog = false },
+            onSave = { updated ->
+                urlCleanerCustomParams = updated
+                LawnTablePreferences.setUrlCleanerCustomParams(context, updated)
+                showCustomParamsDialog = false
+            },
+        )
     }
 
     LawnTableExtrasPreferencesContent(
@@ -78,6 +119,33 @@ fun LawnTableExtrasPreferences(
             clearClipboardOnLock = enabled
             LawnTablePreferences.setClearClipboardOnLock(context, enabled)
         },
+        clipboardAutoExpireEnabled = clipboardAutoExpireEnabled,
+        onClipboardAutoExpireEnabledChange = { enabled ->
+            clipboardAutoExpireEnabled = enabled
+            LawnTablePreferences.setClipboardAutoExpireEnabled(context, enabled)
+        },
+        clipboardAutoExpireSeconds = clipboardAutoExpireSeconds,
+        onClipboardAutoExpireSecondsChange = { seconds ->
+            clipboardAutoExpireSeconds = seconds
+            LawnTablePreferences.setClipboardAutoExpireSeconds(context, seconds)
+        },
+        clipboardAutoExpireNotify = clipboardAutoExpireNotify,
+        onClipboardAutoExpireNotifyChange = { enabled ->
+            clipboardAutoExpireNotify = enabled
+            LawnTablePreferences.setClipboardAutoExpireNotifyEnabled(context, enabled)
+        },
+        urlCleanerEnabled = urlCleanerEnabled,
+        onUrlCleanerEnabledChange = { enabled ->
+            urlCleanerEnabled = enabled
+            LawnTablePreferences.setUrlCleanerEnabled(context, enabled)
+        },
+        urlCleanerNotify = urlCleanerNotify,
+        onUrlCleanerNotifyChange = { enabled ->
+            urlCleanerNotify = enabled
+            LawnTablePreferences.setUrlCleanerNotifyEnabled(context, enabled)
+        },
+        urlCleanerCustomParams = urlCleanerCustomParams,
+        onEditUrlCleanerCustomParams = { showCustomParamsDialog = true },
         isAccessibilityServiceBound = isAccessibilityServiceBound,
         largeFolderWidgetEnabled = largeFolderWidgetEnabled,
         onLargeFolderWidgetEnabledChange = { enabled ->
@@ -96,11 +164,33 @@ private fun LawnTableExtrasPreferencesContent(
     onClipboardTileEnabledChange: (Boolean) -> Unit,
     clearClipboardOnLock: Boolean,
     onClearClipboardOnLockChange: (Boolean) -> Unit,
+    clipboardAutoExpireEnabled: Boolean,
+    onClipboardAutoExpireEnabledChange: (Boolean) -> Unit,
+    clipboardAutoExpireSeconds: Int,
+    onClipboardAutoExpireSecondsChange: (Int) -> Unit,
+    clipboardAutoExpireNotify: Boolean,
+    onClipboardAutoExpireNotifyChange: (Boolean) -> Unit,
+    urlCleanerEnabled: Boolean,
+    onUrlCleanerEnabledChange: (Boolean) -> Unit,
+    urlCleanerNotify: Boolean,
+    onUrlCleanerNotifyChange: (Boolean) -> Unit,
+    urlCleanerCustomParams: String,
+    onEditUrlCleanerCustomParams: () -> Unit,
     isAccessibilityServiceBound: Boolean,
     largeFolderWidgetEnabled: Boolean,
     onLargeFolderWidgetEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val autoExpireEntries = remember {
+        listOf(
+            ListPreferenceEntry(value = 15) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_15s) },
+            ListPreferenceEntry(value = 30) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_30s) },
+            ListPreferenceEntry(value = 60) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_60s) },
+            ListPreferenceEntry(value = 120) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_120s) },
+            ListPreferenceEntry(value = 300) { stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_300s) },
+        )
+    }
+
     PreferenceLayout(
         label = stringResource(id = R.string.lawntable_extras_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
@@ -132,9 +222,53 @@ private fun LawnTableExtrasPreferencesContent(
                 label = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_label),
                 description = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_description),
             )
-            if (clearClipboardOnLock && !isAccessibilityServiceBound) {
+            SwitchPreference(
+                checked = clipboardAutoExpireEnabled,
+                onCheckedChange = onClipboardAutoExpireEnabledChange,
+                label = stringResource(id = R.string.lawntable_clipboard_auto_expire_label),
+                description = stringResource(id = R.string.lawntable_clipboard_auto_expire_description),
+            )
+            if (clipboardAutoExpireEnabled) {
+                ListPreference(
+                    entries = autoExpireEntries,
+                    value = clipboardAutoExpireSeconds,
+                    onValueChange = onClipboardAutoExpireSecondsChange,
+                    label = stringResource(id = R.string.lawntable_clipboard_auto_expire_delay_label),
+                )
+                SwitchPreference(
+                    checked = clipboardAutoExpireNotify,
+                    onCheckedChange = onClipboardAutoExpireNotifyChange,
+                    label = stringResource(id = R.string.lawntable_clipboard_auto_expire_notify_label),
+                )
+            }
+            if ((clearClipboardOnLock || clipboardAutoExpireEnabled) && !isAccessibilityServiceBound) {
                 WarningPreference(
                     text = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_accessibility_warning),
+                )
+            }
+        }
+
+        PreferenceGroup(
+            heading = stringResource(id = R.string.lawntable_url_cleaner_section_label),
+        ) {
+            SwitchPreference(
+                checked = urlCleanerEnabled,
+                onCheckedChange = onUrlCleanerEnabledChange,
+                label = stringResource(id = R.string.lawntable_url_cleaner_enabled_label),
+                description = stringResource(id = R.string.lawntable_url_cleaner_enabled_description),
+            )
+            if (urlCleanerEnabled) {
+                SwitchPreference(
+                    checked = urlCleanerNotify,
+                    onCheckedChange = onUrlCleanerNotifyChange,
+                    label = stringResource(id = R.string.lawntable_url_cleaner_notify_label),
+                )
+                ClickablePreference(
+                    label = stringResource(id = R.string.lawntable_url_cleaner_custom_params_label),
+                    subtitle = urlCleanerCustomParams.ifBlank {
+                        stringResource(id = R.string.lawntable_url_cleaner_custom_params_empty)
+                    },
+                    onClick = onEditUrlCleanerCustomParams,
                 )
             }
         }
@@ -194,5 +328,49 @@ private fun setComponentEnabled(context: Context, componentName: ComponentName, 
         componentName,
         newState,
         PackageManager.DONT_KILL_APP,
+    )
+}
+
+@Composable
+private fun UrlCleanerCustomParamsDialog(
+    initialValue: String,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var text by remember(initialValue) { mutableStateOf(initialValue) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_label))
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    placeholder = {
+                        Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_hint))
+                    },
+                    singleLine = false,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(text.trim()) }) {
+                Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_save))
+            }
+        },
+        dismissButton = {
+            androidx.compose.foundation.layout.Row {
+                TextButton(onClick = { text = "" }) {
+                    Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_reset))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = stringResource(id = R.string.lawntable_url_cleaner_custom_params_cancel))
+                }
+            }
+        },
     )
 }

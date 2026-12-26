@@ -32,6 +32,14 @@ object LawnTablePreferences {
     private const val PREFS_NAME = "lawntable_extras_prefs"
     private const val KEY_HIDE_PRIVATE_SPACE_WHEN_LOCKED = "hide_private_space_when_locked"
     private const val KEY_CLEAR_CLIPBOARD_ON_LOCK = "clear_clipboard_on_lock"
+    private const val KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED = "clipboard_auto_expire_enabled"
+    private const val KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS = "clipboard_auto_expire_seconds"
+    private const val KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY = "clipboard_auto_expire_notify"
+    private const val KEY_URL_CLEANER_ENABLED = "url_cleaner_enabled"
+    private const val KEY_URL_CLEANER_CUSTOM_PARAMS = "url_cleaner_custom_params"
+    private const val KEY_URL_CLEANER_NOTIFY = "url_cleaner_notify"
+
+    private const val DEFAULT_CLIPBOARD_AUTO_EXPIRE_SECONDS = 60
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -58,6 +66,75 @@ object LawnTablePreferences {
             putBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, enabled)
         }
         LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun isClipboardAutoExpireEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED, false)
+
+    @JvmStatic
+    fun setClipboardAutoExpireEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_ENABLED, enabled)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getClipboardAutoExpireSeconds(context: Context): Int =
+        prefs(context).getInt(KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS, DEFAULT_CLIPBOARD_AUTO_EXPIRE_SECONDS)
+
+    @JvmStatic
+    fun setClipboardAutoExpireSeconds(context: Context, seconds: Int) {
+        prefs(context).edit {
+            putInt(KEY_CLIPBOARD_AUTO_EXPIRE_SECONDS, seconds)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun isClipboardAutoExpireNotifyEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY, false)
+
+    @JvmStatic
+    fun setClipboardAutoExpireNotifyEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_CLIPBOARD_AUTO_EXPIRE_NOTIFY, enabled)
+        }
+    }
+
+    @JvmStatic
+    fun isUrlCleanerEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_URL_CLEANER_ENABLED, false)
+
+    @JvmStatic
+    fun setUrlCleanerEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_URL_CLEANER_ENABLED, enabled)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getUrlCleanerCustomParams(context: Context): String =
+        prefs(context).getString(KEY_URL_CLEANER_CUSTOM_PARAMS, "") ?: ""
+
+    @JvmStatic
+    fun setUrlCleanerCustomParams(context: Context, params: String) {
+        prefs(context).edit {
+            putString(KEY_URL_CLEANER_CUSTOM_PARAMS, params)
+        }
+    }
+
+    @JvmStatic
+    fun isUrlCleanerNotifyEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_URL_CLEANER_NOTIFY, true)
+
+    @JvmStatic
+    fun setUrlCleanerNotifyEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_URL_CLEANER_NOTIFY, enabled)
+        }
     }
 
     /**
