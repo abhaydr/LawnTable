@@ -19,6 +19,7 @@ package app.lawnchair.lawntable
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import app.lawnchair.lawntable.accessibility.LawnTableAccessibilityDispatcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.util.SettingsCache
 import com.android.launcher3.util.SettingsCache.PRIVATE_SPACE_HIDE_WHEN_LOCKED_URI
@@ -30,6 +31,18 @@ import com.android.launcher3.util.SettingsCache.PRIVATE_SPACE_HIDE_WHEN_LOCKED_U
 object LawnTablePreferences {
     private const val PREFS_NAME = "lawntable_extras_prefs"
     private const val KEY_HIDE_PRIVATE_SPACE_WHEN_LOCKED = "hide_private_space_when_locked"
+    private const val KEY_CLEAR_CLIPBOARD_ON_LOCK = "clear_clipboard_on_lock"
+    private const val KEY_EDGE_SLIDERS_ENABLED = "edge_sliders_enabled"
+    private const val KEY_EDGE_LEFT_ACTION = "edge_left_action"
+    private const val KEY_EDGE_RIGHT_ACTION = "edge_right_action"
+    private const val KEY_EDGE_SLIDER_WIDTH_PERCENT = "edge_slider_width_percent"
+    private const val KEY_EDGE_SLIDER_HEIGHT_PERCENT = "edge_slider_height_percent"
+    private const val KEY_EDGE_VERTICAL_POSITION = "edge_vertical_position"
+    private const val KEY_EDGE_SLIDER_HAPTICS = "edge_slider_haptics"
+
+    private const val DEFAULT_EDGE_WIDTH_PERCENT = 5
+    private const val DEFAULT_EDGE_HEIGHT_PERCENT = 45
+    private const val DEFAULT_EDGE_VERTICAL_POSITION = "center"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -44,6 +57,103 @@ object LawnTablePreferences {
             putBoolean(KEY_HIDE_PRIVATE_SPACE_WHEN_LOCKED, hidden)
         }
         LauncherAppState.getInstance(context.applicationContext).model.forceReload()
+    }
+
+    @JvmStatic
+    fun isClearClipboardOnLock(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, false)
+
+    @JvmStatic
+    fun setClearClipboardOnLock(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, enabled)
+        }
+        app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver.notifyPreferencesChangedIfConnected()
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun isEdgeSlidersEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_EDGE_SLIDERS_ENABLED, false)
+
+    @JvmStatic
+    fun setEdgeSlidersEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_EDGE_SLIDERS_ENABLED, enabled)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getEdgeLeftAction(context: Context): String =
+        prefs(context).getString(KEY_EDGE_LEFT_ACTION, "brightness") ?: "brightness"
+
+    @JvmStatic
+    fun setEdgeLeftAction(context: Context, action: String) {
+        prefs(context).edit {
+            putString(KEY_EDGE_LEFT_ACTION, action)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getEdgeRightAction(context: Context): String =
+        prefs(context).getString(KEY_EDGE_RIGHT_ACTION, "volume") ?: "volume"
+
+    @JvmStatic
+    fun setEdgeRightAction(context: Context, action: String) {
+        prefs(context).edit {
+            putString(KEY_EDGE_RIGHT_ACTION, action)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getEdgeSliderWidthPercent(context: Context): Int =
+        prefs(context).getInt(KEY_EDGE_SLIDER_WIDTH_PERCENT, DEFAULT_EDGE_WIDTH_PERCENT)
+
+    @JvmStatic
+    fun setEdgeSliderWidthPercent(context: Context, percent: Int) {
+        prefs(context).edit {
+            putInt(KEY_EDGE_SLIDER_WIDTH_PERCENT, percent)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getEdgeSliderHeightPercent(context: Context): Int =
+        prefs(context).getInt(KEY_EDGE_SLIDER_HEIGHT_PERCENT, DEFAULT_EDGE_HEIGHT_PERCENT)
+
+    @JvmStatic
+    fun setEdgeSliderHeightPercent(context: Context, percent: Int) {
+        prefs(context).edit {
+            putInt(KEY_EDGE_SLIDER_HEIGHT_PERCENT, percent)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun getEdgeVerticalPosition(context: Context): String =
+        prefs(context).getString(KEY_EDGE_VERTICAL_POSITION, DEFAULT_EDGE_VERTICAL_POSITION)
+            ?: DEFAULT_EDGE_VERTICAL_POSITION
+
+    @JvmStatic
+    fun setEdgeVerticalPosition(context: Context, position: String) {
+        prefs(context).edit {
+            putString(KEY_EDGE_VERTICAL_POSITION, position)
+        }
+        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
+    }
+
+    @JvmStatic
+    fun isEdgeSliderHapticsEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_EDGE_SLIDER_HAPTICS, true)
+
+    @JvmStatic
+    fun setEdgeSliderHapticsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit {
+            putBoolean(KEY_EDGE_SLIDER_HAPTICS, enabled)
+        }
     }
 
     /**
