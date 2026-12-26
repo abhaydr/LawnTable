@@ -66,6 +66,7 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
     private val optionLayout: LinearLayout by lazy { findViewById(R.id.menu_option_layout) }
     private var openCloseAnimator: AnimatorSet? = null
     private var revealAnimator: ValueAnimator? = null
+    private var openRunnable: Runnable? = null
     private var onClosingStartCallback: Runnable? = null
     private lateinit var orientationHandler: RecentsPagedOrientationHandler
     private lateinit var taskView: TaskView
@@ -89,7 +90,7 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
         if (ev.action == MotionEvent.ACTION_DOWN) {
             if (!recentsViewContainer.dragLayer.isEventOverView(this, ev)) {
                 // TODO: log this once we have a new container type for it?
-                animateOpenOrClosed(true)
+                close(true)
                 return true
             }
         }
@@ -97,6 +98,8 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
     }
 
     override fun handleClose(animate: Boolean) {
+        openRunnable?.let { removeCallbacks(it) }
+        openRunnable = null
         openCloseAnimator?.let { if (it.isRunning) it.cancel() }
         openCloseAnimator = null
         onClosingStartCallback?.run()
@@ -105,7 +108,12 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
         }
         if (enableOverviewIconMenu()) {
             val iconAppChip = taskContainer.iconView.asView() as? IconAppChipView
-            iconAppChip?.revealAnim(isRevealing = false, false)?.start()
+            if (iconAppChip != null &&
+                iconAppChip.isAttachedToWindow &&
+                iconAppChip.status == IconAppChipView.AppChipStatus.Expanded
+            ) {
+                iconAppChip.revealAnim(isRevealing = false, false).start()
+            }
         } else {
             taskContainer.thumbnailViewDeprecated.setDimAlpha(0f)
         }
@@ -152,7 +160,13 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
         taskView = taskContainer.taskView
         this.taskContainer = taskContainer
         if (!populateAndLayoutMenu()) return false
-        post { this.animateOpen() }
+        openRunnable = Runnable {
+            openRunnable = null
+            if (isAttachedToWindow) {
+                animateOpen()
+            }
+        }
+        post(openRunnable)
         return true
     }
 
@@ -298,7 +312,16 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
             )
     }
 
+    override fun onDetachedFromWindow() {
+        openRunnable?.let { removeCallbacks(it) }
+        openRunnable = null
+        openCloseAnimator?.let { if (it.isRunning) it.cancel() }
+        openCloseAnimator = null
+        super.onDetachedFromWindow()
+    }
+
     private fun animateOpen() {
+        if (!isAttachedToWindow) return
         menuTranslationYBeforeOpen = translationY
         menuTranslationXBeforeOpen = translationX
         animateOpenOrClosed(closing = false)
@@ -601,8 +624,15 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
         ): Boolean {
             val container: RecentsViewContainer =
                 RecentsViewContainer.containerFromContext(taskContainer.taskView.context)
+            val dragLayer = container.dragLayer
+            for (i in dragLayer.childCount - 1 downTo 0) {
+                val child = dragLayer.getChildAt(i)
+                if (child is TaskMenuView) {
+                    child.close(false)
+                }
+            }
             val taskMenuView =
-                container.layoutInflater.inflate(R.layout.task_menu, container.dragLayer, false)
+                container.layoutInflater.inflate(R.layout.task_menu, dragLayer, false)
                     as TaskMenuView
             taskMenuView.setOnClosingStartCallback(onClosingStartCallback)
             return taskMenuView.populateAndShowForTask(taskContainer)
