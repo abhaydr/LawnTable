@@ -36,22 +36,21 @@ import app.lawnchair.ui.theme.LawnchairTheme
  * Reusable host for rendering Jetpack Compose UI inside a
  * [WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY] window without requiring
  * `SYSTEM_ALERT_WINDOW`.
+ *
+ * Each [show]/[dismiss] cycle creates a fresh [OverlayLifecycleOwner] so repeated
+ * presentations never reuse a destroyed [LifecycleRegistry] or call
+ * [SavedStateRegistryController.performRestore] twice.
  */
 class AccessibilityOverlayWindow(
     private val service: AccessibilityService,
     private val layoutParams: WindowManager.LayoutParams,
-) : LifecycleOwner, SavedStateRegistryOwner {
+) {
 
     private val windowManager: WindowManager?
         get() = service.getSystemService(WindowManager::class.java)
 
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    private val savedStateRegistryController = SavedStateRegistryController.create(this)
     private var composeView: ComposeView? = null
-
-    override val lifecycle: Lifecycle get() = lifecycleRegistry
-    override val savedStateRegistry: SavedStateRegistry
-        get() = savedStateRegistryController.savedStateRegistry
+    private var activeOwner: OverlayLifecycleOwner? = null
 
     val isShowing: Boolean get() = composeView != null
 
@@ -65,12 +64,12 @@ class AccessibilityOverlayWindow(
             return
         }
         val wm = windowManager ?: return
-        savedStateRegistryController.performRestore(null)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        val owner = OverlayLifecycleOwner()
+        owner.onCreate()
 
         val view = ComposeView(service).apply {
-            setViewTreeLifecycleOwner(this@AccessibilityOverlayWindow)
-            setViewTreeSavedStateRegistryOwner(this@AccessibilityOverlayWindow)
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
             setContent {
                 LawnchairTheme {
                     content()
@@ -84,22 +83,49 @@ class AccessibilityOverlayWindow(
         }.getOrDefault(false)
 
         if (!attached) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+            owner.onDestroy()
             return
         }
 
         composeView = view
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        activeOwner = owner
+        owner.onResume()
     }
 
     fun dismiss() {
         val view = composeView ?: return
+        val owner = activeOwner
         composeView = null
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        activeOwner = null
+        owner?.onDestroy()
         runCatching { windowManager?.removeViewImmediate(view) }
+    }
+
+    private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {
+        private val lifecycleRegistry = LifecycleRegistry(this)
+        private val savedStateRegistryController = SavedStateRegistryController.create(this)
+
+        override val lifecycle: Lifecycle get() = lifecycleRegistry
+        override val savedStateRegistry: SavedStateRegistry
+            get() = savedStateRegistryController.savedStateRegistry
+
+        fun onCreate() {
+            savedStateRegistryController.performRestore(null)
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        }
+
+        fun onResume() {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        }
+
+        fun onDestroy() {
+            if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+            }
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        }
     }
 
     companion object {
