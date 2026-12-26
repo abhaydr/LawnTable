@@ -34,18 +34,41 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.lawnchair.lawnchairApp
 import app.lawnchair.lawntable.LawnTablePreferences
+import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalNavController
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.LawnTableEdgeSliders
 import com.android.launcher3.R
 
 /**
- * Isolated preference section for LawnTable's Edge Sliders accessibility feature.
+ * Compact entry row shown on the LawnTable Extras page that opens the dedicated
+ * [LawnTableEdgeSlidersPreferences] screen.
  */
 @Composable
 fun LawnTableAccessibilityPreferencesSections() {
+    val navController = LocalNavController.current
+    PreferenceGroup(heading = stringResource(id = R.string.lawntable_edge_sliders_section_label)) {
+        ClickablePreference(
+            label = stringResource(id = R.string.lawntable_edge_sliders_section_label),
+            subtitle = stringResource(id = R.string.lawntable_edge_sliders_enabled_description),
+            onClick = { navController.navigate(LawnTableEdgeSliders) },
+        )
+    }
+}
+
+/**
+ * Dedicated settings page for LawnTable's Edge Sliders feature.
+ */
+@Composable
+fun LawnTableEdgeSlidersPreferences(
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     var isAccessibilityBound by remember(context) {
         mutableStateOf(context.lawnchairApp.isAccessibilityServiceBound())
@@ -55,10 +78,16 @@ fun LawnTableAccessibilityPreferencesSections() {
         isAccessibilityBound = context.lawnchairApp.isAccessibilityServiceBound()
     }
 
-    EdgeSlidersPreferenceSection(
-        context = context,
-        isAccessibilityBound = isAccessibilityBound,
-    )
+    PreferenceLayout(
+        label = stringResource(id = R.string.lawntable_edge_sliders_section_label),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) {
+        EdgeSlidersPreferenceSection(
+            context = context,
+            isAccessibilityBound = isAccessibilityBound,
+        )
+    }
 }
 
 @Composable
@@ -111,7 +140,7 @@ private fun EdgeSlidersPreferenceSection(
     val usesBrightness = leftAction == EdgeSliderAction.BRIGHTNESS.prefValue ||
         rightAction == EdgeSliderAction.BRIGHTNESS.prefValue
 
-    PreferenceGroup(heading = stringResource(id = R.string.lawntable_edge_sliders_section_label)) {
+    PreferenceGroup {
         SwitchPreference(
             checked = enabled,
             onCheckedChange = {
@@ -130,7 +159,10 @@ private fun EdgeSlidersPreferenceSection(
             label = stringResource(id = R.string.lawntable_edge_sliders_enabled_label),
             description = stringResource(id = R.string.lawntable_edge_sliders_enabled_description),
         )
-        if (enabled) {
+    }
+
+    if (enabled) {
+        PreferenceGroup {
             ListPreference(
                 entries = actionEntries,
                 value = leftAction,

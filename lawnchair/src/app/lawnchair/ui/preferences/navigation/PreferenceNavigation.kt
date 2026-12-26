@@ -210,6 +210,9 @@ fun PreferenceNavigation(
         composable<LawnTableExtras>(
             deepLinks = getDeepLink(LawnTableExtras),
         ) { LawnTableExtrasPreferences() }
+        composable<LawnTableEdgeSliders>(
+            deepLinks = getDeepLink(LawnTableEdgeSliders),
+        ) { app.lawnchair.lawntable.accessibility.LawnTableEdgeSlidersPreferences() }
 
         composable<About>(
             deepLinks = getDeepLink(About),
