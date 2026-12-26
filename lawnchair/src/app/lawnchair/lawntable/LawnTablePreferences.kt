@@ -39,9 +39,6 @@ object LawnTablePreferences {
     private const val KEY_EDGE_SLIDER_HEIGHT_PERCENT = "edge_slider_height_percent"
     private const val KEY_EDGE_VERTICAL_POSITION = "edge_vertical_position"
     private const val KEY_EDGE_SLIDER_HAPTICS = "edge_slider_haptics"
-    private const val KEY_UNIVERSAL_COPY_ENABLED = "universal_copy_enabled"
-    private const val KEY_SCREENSHOT_REDACTION_STYLE = "screenshot_redaction_style"
-    private const val KEY_SCREENSHOT_CLEAR_CACHE_ON_LOCK = "screenshot_clear_cache_on_lock"
 
     private const val DEFAULT_EDGE_WIDTH_PERCENT = 5
     private const val DEFAULT_EDGE_HEIGHT_PERCENT = 45
@@ -155,40 +152,6 @@ object LawnTablePreferences {
     fun setEdgeSliderHapticsEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit {
             putBoolean(KEY_EDGE_SLIDER_HAPTICS, enabled)
-        }
-    }
-
-    @JvmStatic
-    fun isUniversalCopyEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_UNIVERSAL_COPY_ENABLED, false)
-
-    @JvmStatic
-    fun setUniversalCopyEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit {
-            putBoolean(KEY_UNIVERSAL_COPY_ENABLED, enabled)
-        }
-        LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
-    }
-
-    @JvmStatic
-    fun getScreenshotRedactionStyle(context: Context): String =
-        prefs(context).getString(KEY_SCREENSHOT_REDACTION_STYLE, "solid") ?: "solid"
-
-    @JvmStatic
-    fun setScreenshotRedactionStyle(context: Context, style: String) {
-        prefs(context).edit {
-            putString(KEY_SCREENSHOT_REDACTION_STYLE, style)
-        }
-    }
-
-    @JvmStatic
-    fun isScreenshotClearCacheOnLock(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_SCREENSHOT_CLEAR_CACHE_ON_LOCK, true)
-
-    @JvmStatic
-    fun setScreenshotClearCacheOnLock(context: Context, enabled: Boolean) {
-        prefs(context).edit {
-            putBoolean(KEY_SCREENSHOT_CLEAR_CACHE_ON_LOCK, enabled)
         }
     }
 

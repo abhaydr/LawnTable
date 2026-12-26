@@ -39,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -47,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import com.android.launcher3.R
-import kotlin.math.roundToInt
 
 /**
  * Declarative Material 3 Expressive vertical pill indicator shown during an active edge-slider drag.
@@ -79,7 +77,6 @@ fun EdgeSlidersOverlay(
         targetValue = state.progress.coerceIn(0f, 1f),
         label = "edge_slider_progress",
     )
-    val percentage = (animatedProgress * 100f).roundToInt()
 
     Box(
         contentAlignment = alignment,
@@ -103,11 +100,6 @@ fun EdgeSlidersOverlay(
                     verticalArrangement = Arrangement.spacedBy(ButtonDefaults.IconSpacing),
                     modifier = Modifier.padding(ButtonDefaults.TextButtonContentPadding),
                 ) {
-                    Text(
-                        text = "$percentage%",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                     // Vertical capsule track filling bottom-to-top to match vertical swipe direction.
                     Box(
                         contentAlignment = Alignment.BottomCenter,

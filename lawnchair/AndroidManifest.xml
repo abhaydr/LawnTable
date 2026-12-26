@@ -249,51 +249,6 @@
                 android:value="false" />
         </service>
 
-        <activity
-            android:name="app.lawnchair.lawntable.accessibility.AccessibilityActionActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay" />
-
-        <activity
-            android:name="app.lawnchair.lawntable.accessibility.QuickScreenshotActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:label="@string/lawntable_quick_screenshot_section_label"
-            android:theme="@style/Theme.Lawnchair" />
-
-        <service
-            android:name="app.lawnchair.lawntable.accessibility.QuickScreenshotTileService"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@android:drawable/ic_menu_camera"
-            android:label="@string/lawntable_quick_screenshot_tile_label"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
-                android:value="false" />
-        </service>
-
-        <service
-            android:name="app.lawnchair.lawntable.accessibility.UniversalCopyTileService"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@android:drawable/ic_menu_edit"
-            android:label="@string/lawntable_universal_copy_tile_label"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
-                android:value="false" />
-        </service>
-
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"
             android:value="${quickstepMinSdk}" />

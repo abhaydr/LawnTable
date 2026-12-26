@@ -41,20 +41,12 @@ class LawnTableAccessibilityDispatcher(
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val edgeSlidersController = EdgeSlidersController(service)
-    private val universalCopyController = UniversalCopyController(service)
-    private val quickScreenshotController = QuickScreenshotController(service)
     private val modules: List<AccessibilityFeatureModule> = listOf(
         ClearClipboardOnLockReceiver(
             context = service,
-            silentClearAction = {
-                clearClipboardSilently()
-                if (app.lawnchair.lawntable.LawnTablePreferences.isScreenshotClearCacheOnLock(service)) {
-                    ScreenshotEditorState.clearTempCache(service)
-                }
-            },
+            silentClearAction = ::clearClipboardSilently,
         ),
         edgeSlidersController,
-        universalCopyController,
     )
 
     fun onServiceConnected() {
@@ -169,14 +161,6 @@ class LawnTableAccessibilityDispatcher(
 
         fun notifyPreferencesChangedIfConnected() {
             activeDispatcher?.notifyPreferencesChanged()
-        }
-
-        fun triggerUniversalCopyIfConnected() {
-            activeDispatcher?.universalCopyController?.trigger()
-        }
-
-        fun triggerQuickScreenshotIfConnected() {
-            activeDispatcher?.quickScreenshotController?.capture()
         }
 
         fun flashEdgeSliderPreviewIfConnected() {

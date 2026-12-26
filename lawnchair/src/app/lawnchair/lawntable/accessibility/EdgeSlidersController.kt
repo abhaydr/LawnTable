@@ -269,7 +269,7 @@ class EdgeSlidersController(
                     dragging = false
                     hitBoundary = false
                     startProgress = readCurrentProgress(action)
-                    lastHapticBucket = (startProgress * HAPTIC_BUCKETS).roundToInt()
+                    lastHapticBucket = (startProgress * STEP_COUNT).roundToInt()
                     true
                 }
 
@@ -283,23 +283,26 @@ class EdgeSlidersController(
                             return@setOnTouchListener true
                         }
                         val travel = heightPx.toFloat().coerceAtLeast(1f)
-                        val updated = (startProgress + deltaY / travel).coerceIn(0f, 1f)
-                        applyProgress(action, updated)
+                        val rawProgress = (startProgress + deltaY / travel).coerceIn(0f, 1f)
+                        val stepIndex = (rawProgress * STEP_COUNT).roundToInt().coerceIn(0, STEP_COUNT)
+                        val steppedProgress = stepIndex / STEP_COUNT.toFloat()
 
-                        val atBoundary = updated <= 0f || updated >= 1f
-                        val bucket = (updated * HAPTIC_BUCKETS).roundToInt()
-                        if (LawnTablePreferences.isEdgeSliderHapticsEnabled(service)) {
-                            if (atBoundary && !hitBoundary) {
-                                hitBoundary = true
-                                lastHapticBucket = bucket
-                                performBoundaryHaptic(v)
-                            } else if (!atBoundary && bucket != lastHapticBucket) {
-                                hitBoundary = false
-                                lastHapticBucket = bucket
-                                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        if (stepIndex != lastHapticBucket) {
+                            lastHapticBucket = stepIndex
+                            applyProgress(action, steppedProgress)
+
+                            val atBoundary = stepIndex == 0 || stepIndex == STEP_COUNT
+                            if (LawnTablePreferences.isEdgeSliderHapticsEnabled(service)) {
+                                if (atBoundary && !hitBoundary) {
+                                    hitBoundary = true
+                                    performBoundaryHaptic(v)
+                                } else if (!atBoundary) {
+                                    hitBoundary = false
+                                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                }
                             }
+                            showHud(side, action, steppedProgress)
                         }
-                        showHud(side, action, updated)
                     }
                     true
                 }
@@ -431,7 +434,7 @@ class EdgeSlidersController(
 
     private companion object {
         const val MAX_BRIGHTNESS = 255
-        const val HAPTIC_BUCKETS = 16
+        const val STEP_COUNT = 20
         const val HUD_HIDE_DELAY_MS = 800L
         const val EXIT_ANIM_DELAY_MS = 350L
         const val PREVIEW_DURATION_MS = 1500L
