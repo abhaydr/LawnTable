@@ -256,8 +256,10 @@ class EdgeSlidersController(
                 verticalPosition.gravity
         }
 
+        var downX = 0f
         var downY = 0f
         var dragging = false
+        var ignoredGesture = false
         var startProgress = 0f
         var lastHapticBucket = -1
         var hitBoundary = false
@@ -265,8 +267,10 @@ class EdgeSlidersController(
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
                     downY = event.rawY
                     dragging = false
+                    ignoredGesture = false
                     hitBoundary = false
                     startProgress = readCurrentProgress(action)
                     lastHapticBucket = (startProgress * STEP_COUNT).roundToInt()
@@ -274,15 +278,27 @@ class EdgeSlidersController(
                 }
 
                 MotionEvent.ACTION_MOVE -> {
+                    if (ignoredGesture) {
+                        return@setOnTouchListener false
+                    }
+                    val deltaX = event.rawX - downX
                     val deltaY = downY - event.rawY
-                    if (!dragging && abs(deltaY) > touchSlop) {
-                        dragging = true
+                    if (!dragging) {
+                        val absX = abs(deltaX)
+                        val absY = abs(deltaY)
+                        if (absX > touchSlop && absX >= absY) {
+                            ignoredGesture = true
+                            return@setOnTouchListener false
+                        }
+                        if (absY > touchSlop && absY > absX * VERTICAL_LOCK_RATIO) {
+                            dragging = true
+                        }
                     }
                     if (dragging) {
                         if (action == EdgeSliderAction.BRIGHTNESS && !Settings.System.canWrite(service)) {
                             return@setOnTouchListener true
                         }
-                        val travel = heightPx.toFloat().coerceAtLeast(1f)
+                        val travel = (heightPx * SWIPE_TRAVEL_FACTOR).coerceAtLeast(1f)
                         val rawProgress = (startProgress + deltaY / travel).coerceIn(0f, 1f)
                         val stepIndex = (rawProgress * STEP_COUNT).roundToInt().coerceIn(0, STEP_COUNT)
                         val steppedProgress = stepIndex / STEP_COUNT.toFloat()
@@ -314,6 +330,7 @@ class EdgeSlidersController(
                         scheduleHideHud()
                     }
                     dragging = false
+                    ignoredGesture = false
                     hitBoundary = false
                     true
                 }
