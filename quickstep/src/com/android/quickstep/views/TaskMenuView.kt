@@ -105,7 +105,7 @@ constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int = 0) :
         }
         if (enableOverviewIconMenu()) {
             val iconAppChip = taskContainer.iconView.asView() as? IconAppChipView
-            iconAppChip?.revealAnim(isRevealing = false, isAnimated = false)?.start()
+            iconAppChip?.revealAnim(isRevealing = false, false)?.start()
         } else {
             taskContainer.thumbnailViewDeprecated.setDimAlpha(0f)
         }
