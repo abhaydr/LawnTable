@@ -241,6 +241,7 @@ public class NotificationListener extends NotificationListenerService {
         onNotificationSettingsChanged(mSettingsCache.getValue(NOTIFICATION_BADGING_URI));
 
         onNotificationFullRefresh();
+        app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver.onNotificationListenerConnected(this);
     }
 
     private void onNotificationSettingsChanged(boolean areNotificationDotsEnabled) {
@@ -259,6 +260,7 @@ public class NotificationListener extends NotificationListenerService {
         super.onListenerDisconnected();
         Log.i(TAG, "onListenerDisconnected");
         sIsConnected = false;
+        app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver.onNotificationListenerDisconnected();
         // The framework also calls onListenerDisconnected() from NotificationListenerService's
         // onDestroy(), so this can run before onListenerConnected() has initialised mSettingsCache.
         if (mSettingsCache != null) {

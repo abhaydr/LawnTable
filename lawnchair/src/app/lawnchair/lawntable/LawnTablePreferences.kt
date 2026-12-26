@@ -68,6 +68,7 @@ object LawnTablePreferences {
         prefs(context).edit {
             putBoolean(KEY_CLEAR_CLIPBOARD_ON_LOCK, enabled)
         }
+        app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver.notifyPreferencesChangedIfConnected()
         LawnTableAccessibilityDispatcher.notifyPreferencesChangedIfConnected()
     }
 

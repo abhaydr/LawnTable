@@ -133,7 +133,10 @@ private fun LawnTableExtrasPreferencesContent(
                 label = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_label),
                 description = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_description),
             )
-            if (clearClipboardOnLock && !isAccessibilityServiceBound) {
+            if (clearClipboardOnLock &&
+                !app.lawnchair.lawntable.clipboard.ClearClipboardOnLockReceiver.isNotificationListenerConnected() &&
+                !isAccessibilityServiceBound
+            ) {
                 WarningPreference(
                     text = stringResource(id = R.string.lawntable_clipboard_clear_on_lock_accessibility_warning),
                 )

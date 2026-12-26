@@ -301,8 +301,8 @@ class EdgeSlidersController(
                                     v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 }
                             }
-                            showHud(side, action, steppedProgress)
                         }
+                        showHud(side, action, steppedProgress)
                     }
                     true
                 }

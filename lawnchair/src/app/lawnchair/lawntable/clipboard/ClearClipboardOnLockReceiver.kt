@@ -80,4 +80,33 @@ class ClearClipboardOnLockReceiver(
         }
         isRegistered = false
     }
+
+    companion object {
+        @Volatile
+        private var notificationListenerHost: ClearClipboardOnLockReceiver? = null
+
+        @JvmStatic
+        fun onNotificationListenerConnected(context: Context) {
+            val host = notificationListenerHost
+                ?: ClearClipboardOnLockReceiver(
+                    context = context.applicationContext,
+                    silentClearAction = { ClipboardCleaner.clear(context.applicationContext) },
+                ).also { notificationListenerHost = it }
+            host.onPreferencesChanged()
+        }
+
+        @JvmStatic
+        fun onNotificationListenerDisconnected() {
+            notificationListenerHost?.onDestroy()
+            notificationListenerHost = null
+        }
+
+        @JvmStatic
+        fun isNotificationListenerConnected(): Boolean = notificationListenerHost != null
+
+        @JvmStatic
+        fun notifyPreferencesChangedIfConnected() {
+            notificationListenerHost?.onPreferencesChanged()
+        }
+    }
 }
