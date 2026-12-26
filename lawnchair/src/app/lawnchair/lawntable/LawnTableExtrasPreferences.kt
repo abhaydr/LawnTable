@@ -273,6 +273,8 @@ private fun LawnTableExtrasPreferencesContent(
             }
         }
 
+        app.lawnchair.lawntable.accessibility.LawnTableAccessibilityPreferencesSections()
+
         PreferenceGroup(
             heading = stringResource(id = R.string.lawntable_large_folder_section_label),
         ) {
